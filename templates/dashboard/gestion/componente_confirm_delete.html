@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Borrar componente - MercosurIndex{% endblock %}
+{% block body_class %}gestion-body{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+  <div class="gestion">
+    <a href="{% url 'dashboard:gestion_componentes' %}" class="volver">&larr; Volver a la lista</a>
+    <h1>Borrar «{{ object.nombre }}»</h1>
+    <p class="subtitulo">Esta acción no se puede deshacer. Si el componente todavía tiene productos cargados, no se va a poder borrar.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="boton-peligro">Sí, borrar</button>
+      <a href="{% url 'dashboard:gestion_componentes' %}" class="boton-secundario">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}

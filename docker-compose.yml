@@ -1,0 +1,59 @@
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-mercosurindex}
+      MARIADB_USER: ${DB_USER:-mercosur}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-mercosur_pass}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+    ports:
+      # Host 3308 -> evita chocar con otros MariaDB/MySQL locales (nativos o de otro
+      # docker-compose) que puedan estar usando 3306/3307. El contenedor "web" igual
+      # se conecta por el puerto interno 3306 (DB_HOST=db), esto solo afecta al host.
+      - "3308:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -p\"$$MARIADB_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    command: ["./entrypoint.sh"]
+    volumes:
+      - .:/app
+    ports:
+      - "8010:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-mercosurindex}
+      DB_USER: ${DB_USER:-mercosur}
+      DB_PASSWORD: ${DB_PASSWORD:-mercosur_pass}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-me}
+      DEBUG: ${DEBUG:-1}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      SCRAPING_DEMO_MODE: ${SCRAPING_DEMO_MODE:-1}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-1}
+      # Solo para el scraper de MultiExpress (su catálogo requiere login).
+      # Los valores reales van en ".env" (ignorado por git), no acá.
+      MULTIEXPRESS_USER: ${MULTIEXPRESS_USER:-}
+      MULTIEXPRESS_PASSWORD: ${MULTIEXPRESS_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  mariadb_data:

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}{% if object %}Editar{% else %}Nuevo{% endif %} componente - MercosurIndex{% endblock %}
+{% block body_class %}gestion-body{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+  <div class="gestion">
+    <a href="{% url 'dashboard:gestion_componentes' %}" class="volver">&larr; Volver a la lista</a>
+    <h1>{% if object %}Editar «{{ object.nombre }}»{% else %}Nuevo componente{% endif %}</h1>
+
+    <form method="post" class="form-gestion">
+      {% csrf_token %}
+      {{ form.as_p }}
+
+      <h2>Términos de búsqueda</h2>
+      <p class="subtitulo">Con qué palabra buscan los scrapers este componente en portugués — ej: "harina" en español, "farinha de trigo" en portugués (para los comercios de Brasil).</p>
+
+      {{ formset_terminos.management_form }}
+      {% if formset_terminos.non_form_errors %}
+        <p class="mensaje mensaje-error">{{ formset_terminos.non_form_errors }}</p>
+      {% endif %}
+      <table class="tabla-gestion tabla-formset">
+        <thead>
+          <tr><th>Idioma</th><th>Término (obligatorio)</th></tr>
+        </thead>
+        <tbody>
+          {% for formulario_termino in formset_terminos %}
+            <tr>
+              <td>
+                {{ formulario_termino.id }}{{ formulario_termino.idioma }}
+                {% if formulario_termino.idioma_fijo %}<span class="idioma-fijo">pt</span>{% endif %}
+              </td>
+              <td>{{ formulario_termino.termino }}</td>
+            </tr>
+            {% if formulario_termino.errors %}
+              <tr><td colspan="2" class="mensaje mensaje-error">{{ formulario_termino.errors }}</td></tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <button type="submit" class="boton-gestion">Guardar</button>
+    </form>
+  </div>
+{% endblock %}

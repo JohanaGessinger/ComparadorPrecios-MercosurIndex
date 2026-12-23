@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Index Mercosur — Decisiones inteligentes{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+{% endblock %}
+
+{% block contenido %}
+  {{ series_demo|json_script:"datos-series-demo" }}
+
+  <div class="landing">
+
+    <!-- 1. Portada -->
+    <section class="landing-hero">
+      <div class="landing-hero-texto">
+        <h1>Armá tu canasta. Descubrí dónde te sale más barata.</h1>
+        <p class="landing-subtitulo">Comparás precios de supermercados de Argentina, Brasil y Paraguay. Menos vueltas. Más ahorro.</p>
+      </div>
+
+      <div class="landing-hero-foto-wrap">
+        <img
+          class="landing-hero-foto"
+          src="https://images.pexels.com/photos/5498233/pexels-photo-5498233.jpeg?auto=compress&cs=tinysrgb&w=800"
+          alt="Carrito de supermercado en un pasillo"
+          loading="lazy"
+        >
+        <a href="{% url 'dashboard:registro' %}" class="landing-hero-boton">Armar mi canasta ↗</a>
+      </div>
+    </section>
+
+    <!-- Ola decorativa: el MISMO degradado del hero (no un color aparte, no una foto),
+         como si el rectángulo del hero en vez de terminar en una línea recta terminara en
+         una ola que baja hacia el sureste (abajo a la derecha). clipPathUnits=
+         "objectBoundingBox" (coordenadas 0 a 1, no píxeles) para que la curva escale bien
+         sin importar el ancho real de la pantalla. -->
+    <svg width="0" height="0" style="position: absolute;">
+      <clipPath id="landing-ola-clip" clipPathUnits="objectBoundingBox">
+        <path d="M0,0.05 C0.25,0.1 0.4,0.25 0.55,0.4 C0.7,0.55 0.85,0.75 1,0.95 L1,0 L0,0 Z"></path>
+      </clipPath>
+      <!-- Misma curva que la de arriba, pero arrancando justo en (0,0) en vez de (0,0.05):
+           esta ola empieza pegada al borde recto de la tarjeta del carrusel (no al borde
+           de la pantalla como la de arriba), así que ese pequeño desfasaje inicial se
+           notaba como un escaloncito en la unión. -->
+      <clipPath id="landing-ola-clip-carrusel" clipPathUnits="objectBoundingBox">
+        <path d="M0,0 C0.25,0.08 0.4,0.25 0.55,0.4 C0.7,0.55 0.85,0.75 1,0.95 L1,0 Z"></path>
+      </clipPath>
+      <!-- Espejada (horizontal Y vertical, 180°) respecto a la de arriba: esta va ANTES
+           del carrusel, del lado izquierdo, así que lo "pegado" (sin ola, borde recto)
+           tiene que quedar en el borde DERECHO de esta caja (ahí termina y empieza la
+           tarjeta sin modificar) y lo "hinchado" en el borde IZQUIERDO (hacia la esquina
+           de la pantalla), y el pegue con la tarjeta es por el borde de ABAJO de la caja
+           (no el de arriba, porque esta ola va encima del carrusel, no debajo). -->
+      <clipPath id="landing-ola-clip-carrusel-arriba" clipPathUnits="objectBoundingBox">
+        <path d="M1,1 C0.75,0.92 0.6,0.75 0.45,0.6 C0.3,0.45 0.15,0.25 0,0.05 L0,1 Z"></path>
+      </clipPath>
+    </svg>
+    <div class="landing-ola" aria-hidden="true"></div>
+
+    <!-- 2. Tres beneficios -->
+    <section class="landing-beneficios">
+      <article class="landing-beneficio">
+        <h3>Tu canasta, tu comparación</h3>
+        <p>Elegís los productos y te mostramos en qué país y en qué súper conviene comprarla completa.</p>
+      </article>
+      <article class="landing-beneficio">
+        <h3>Ofertas a la vista</h3>
+        <p>Detectamos dónde hay descuentos hoy y en qué épocas del año suele haber más.</p>
+      </article>
+      <article class="landing-beneficio">
+        <h3>Historial de cada precio</h3>
+        <p>Mirá cómo evolucionó cualquier producto antes de decidir.</p>
+      </article>
+    </section>
+
+    <!-- 3. Filtros -->
+    <section class="landing-filtros">
+      <div class="landing-filtros-titulo">
+        <svg class="landing-filtros-icono" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <h2>Filtrá como quieras</h2>
+      </div>
+      <div class="landing-filtros-grafico">
+        <div class="landing-filtro-barra-wrap">
+          <div class="landing-filtro-barra-pista">
+            <div class="landing-filtro-barra"><span class="landing-filtro-barra-texto">Marca</span></div>
+          </div>
+        </div>
+        <div class="landing-filtro-barra-wrap">
+          <div class="landing-filtro-barra-pista">
+            <div class="landing-filtro-barra"><span class="landing-filtro-barra-texto">País</span></div>
+          </div>
+        </div>
+        <div class="landing-filtro-barra-wrap">
+          <div class="landing-filtro-barra-pista">
+            <div class="landing-filtro-barra"><span class="landing-filtro-barra-texto">Comercio</span></div>
+          </div>
+        </div>
+        <div class="landing-filtro-barra-wrap">
+          <div class="landing-filtro-barra-pista">
+            <div class="landing-filtro-barra"><span class="landing-filtro-barra-texto">Moneda</span></div>
+          </div>
+        </div>
+        <div class="landing-filtro-barra-wrap">
+          <div class="landing-filtro-barra-pista">
+            <div class="landing-filtro-barra"><span class="landing-filtro-barra-texto">y otros</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ola decorativa espejada de la de abajo: del lado izquierdo, ANTES del carrusel,
+         "bajando" desde la esquina de la pantalla hacia la tarjeta en vez de alejándose
+         de ella. Misma pista de 3 paneles sincronizada con el carrusel (ver landing.js). -->
+    <div class="landing-ola-carrusel-arriba" aria-hidden="true">
+      <div class="landing-ola-carrusel-arriba-pista">
+        <div class="landing-ola-carrusel-arriba-panel"></div>
+        <div class="landing-ola-carrusel-arriba-panel"></div>
+        <div class="landing-ola-carrusel-arriba-panel"></div>
+      </div>
+    </div>
+
+    <!-- 4. Cómo funciona (sin título, el usuario lo sacó a propósito) -->
+    <section class="landing-pasos">
+      <div class="landing-carrusel" data-carrusel>
+        <!-- El círculo con el número queda FIJO (no vive adentro de .landing-carrusel-pista,
+             que es lo que se desliza) — cuando cambia el paso, JS solo le cambia el texto y
+             el color (ver irA() en landing.js), el círculo en sí nunca se mueve. -->
+        <span class="landing-paso-numero" data-paso-numero>1</span>
+        <div class="landing-carrusel-pista">
+          <div class="landing-carrusel-item">
+            <h3>Elegís tus productos y filtros</h3>
+          </div>
+          <div class="landing-carrusel-item">
+            <h3>Comparamos los precios entre países y supermercados</h3>
+          </div>
+          <div class="landing-carrusel-item">
+            <h3>Ves dónde conviene y vas directo al súper con un clic</h3>
+          </div>
+        </div>
+        <button type="button" class="landing-carrusel-flecha landing-carrusel-flecha-prev" aria-label="Paso anterior">‹</button>
+        <button type="button" class="landing-carrusel-flecha landing-carrusel-flecha-next" aria-label="Paso siguiente">›</button>
+        <div class="landing-carrusel-puntos">
+          <button type="button" class="landing-carrusel-punto" aria-label="Ir al paso 1"></button>
+          <button type="button" class="landing-carrusel-punto" aria-label="Ir al paso 2"></button>
+          <button type="button" class="landing-carrusel-punto" aria-label="Ir al paso 3"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ola decorativa, solo del lado derecho, bajando hacia el sureste — misma técnica
+         y degradado que la de después del hero. Tiene su propia "pista" de 3 paneles
+         (uno por paso) que se desliza con el mismo transform que la del carrusel de
+         arriba (ver comentario en landing.css y irA() en landing.js), para que el
+         cambio de color vaya exactamente en sintonía con el slide, no sea una
+         aproximación. -->
+    <div class="landing-ola-carrusel" aria-hidden="true">
+      <div class="landing-ola-carrusel-pista">
+        <div class="landing-ola-carrusel-panel"></div>
+        <div class="landing-ola-carrusel-panel"></div>
+        <div class="landing-ola-carrusel-panel"></div>
+      </div>
+    </div>
+
+    <!-- 5. Confianza -->
+    <section class="landing-confianza">
+      <!-- Título y bajada adentro de una tarjeta (antes sueltos). Los 3 conectores de
+           color (rojo/verde/azul, los mismos colores que ya tenían los números de abajo)
+           "bajan" desde el borde inferior de la tarjeta hasta la altura de esos números —
+           como si la tarjeta señalara la respuesta. Los números siguen afuera de la
+           tarjeta (.landing-stats es otro bloque, no vive adentro del div de la tarjeta),
+           solo alineados justo debajo de cada conector gracias a que los dos comparten
+           el mismo grid de 3 columnas. -->
+      <div class="landing-confianza-tarjeta">
+        <h2>Relevamos precios reales de supermercados de Argentina, Brasil y Paraguay.</h2>
+      </div>
+      <div class="landing-confianza-conectores" aria-hidden="true">
+        <span class="landing-confianza-conector"></span>
+        <span class="landing-confianza-conector"></span>
+        <span class="landing-confianza-conector"></span>
+      </div>
+      <div class="landing-stats">
+        <div class="landing-stat"><strong>+<span class="landing-stat-numero" data-hasta="{{ cantidad_productos }}">0</span></strong><span>productos</span></div>
+        <div class="landing-stat"><strong><span class="landing-stat-numero" data-hasta="{{ cantidad_comercios }}">0</span></strong><span>comercios</span></div>
+        <div class="landing-stat"><strong><span class="landing-stat-numero" data-hasta="{{ cantidad_paises }}">0</span></strong><span>países</span></div>
+      </div>
+
+      <!-- Palito verde: sigue bajando desde "comercios" (el stat del medio, mismo color
+           verde) hasta cerca de la cinta de marcas de abajo — conecta visualmente el
+           número de comercios con la prueba concreta (los logos reales). -->
+      <div class="landing-confianza-conector-comercios" aria-hidden="true"></div>
+
+      <div class="landing-logos-wrap">
+        <!-- El clip-path de la animación va en ESTE wrapper nuevo, no en .landing-logos-wrap
+             (como estaba antes) — el carrito es hermano de este div, no hijo, así que el
+             recorte de la animación nunca lo toca a él (el carrito sube con translateY por
+             ENCIMA del borde de la cinta, y un clip-path ahí arriba se lo comía). -->
+        <div class="landing-logos-revela">
+          <div class="landing-logos-comercios">
+            <img src="{% static 'img/comercios/supervivar.jpg' %}" alt="Súper Vivar">
+            <img src="{% static 'img/comercios/super_muffato.jpg' %}" alt="Super Muffato">
+            <img src="{% static 'img/comercios/italo.jpg' %}" alt="Ítalo">
+            <img src="{% static 'img/comercios/california.jpg' %}" alt="California Supermercados">
+            <img src="{% static 'img/comercios/stock.jpg' %}" alt="Stock Supermercados">
+            <img src="{% static 'img/comercios/cinco_hermanos.jpg' %}" alt="5 Hermanos Supermercados">
+            <img src="{% static 'img/comercios/atacadao.jpg' %}" alt="Atacadão">
+            <img src="{% static 'img/comercios/multiexpress.jpg' %}" alt="Multi Express">
+            <img src="{% static 'img/comercios/superseis.jpg' %}" alt="Superseis">
+            <img src="{% static 'img/comercios/la_anonima.jpg' %}" alt="La Anónima">
+          </div>
+        </div>
+        <!-- Los dos "rollos" (barras con sombreado tipo cilindro) que viajan desde el
+             centro hacia cada borde, junto con el recorte de arriba — simulan el canto
+             de un pergamino que se va abriendo, no solo una cortina lisa. Se desvanecen
+             al llegar al final (ver landing.css), porque un pergamino ya desenrollado no
+             tiene rollo visible. -->
+        <span class="landing-logos-rollo landing-logos-rollo-izq" aria-hidden="true"></span>
+        <span class="landing-logos-rollo landing-logos-rollo-der" aria-hidden="true"></span>
+        <!-- fuera de .landing-logos-comercios a propósito: esa tiene clip-path (la forma de
+             cinta) y recortaría el carrito cada vez que se saliera de esa figura.
+             data-src (no src): el GIF no arranca a cargar/animar solo hasta que la cinta
+             termine de desenrollarse — lo dispara landing.js con un data-src -> src recién
+             en ese momento, así el carrito "arranca" después, no en simultáneo. -->
+        <img data-src="{% static 'img/carrito-animado2.gif' %}" alt="" class="landing-carrito-deslizante" aria-hidden="true">
+      </div>
+    </section>
+
+    <!-- 6. Cierre -->
+    <section class="landing-cierre">
+      <h2>Decisiones inteligentes empiezan con buena información.</h2>
+      <a href="{% url 'dashboard:registro' %}" class="boton-landing">Empezar gratis</a>
+    </section>
+
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3"></script>
+  <script src="{% static 'js/landing.js' %}" defer></script>
+{% endblock %}

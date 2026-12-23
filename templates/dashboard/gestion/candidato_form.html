@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Modificar candidato - MercosurIndex{% endblock %}
+{% block body_class %}gestion-body{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+  <div class="gestion">
+    <a href="{% url 'dashboard:gestion_candidatos' %}" class="volver">&larr; Volver a la lista</a>
+    <h1>Modificar candidato</h1>
+    <p class="subtitulo">
+      <strong>«{{ object.nombre_crudo }}»</strong> — {{ object.comercio.nombre }}, {{ object.precio_texto }}.
+      Tal cual vino del sitio, no se modifica acá.
+    </p>
+
+    {% if form.non_field_errors %}
+      <p class="mensaje mensaje-error">{{ form.non_field_errors }}</p>
+    {% endif %}
+
+    <form method="post" class="form-gestion" id="form-candidato"
+          data-url-tipos="{% url 'dashboard:api_gestion_tipos' %}"
+          data-url-marcas="{% url 'dashboard:api_gestion_marcas' %}"
+          data-componente-original="{{ object.componente_buscado_id }}">
+      {% csrf_token %}
+
+      <p>
+        <label for="{{ form.componente_buscado.id_for_label }}">Componente</label>
+        {{ form.componente_buscado }}
+        {{ form.componente_buscado.errors }}
+      </p>
+
+      <!-- La "ventanita" de la palabra a excluir: oculta hasta que el componente de
+           arriba cambie de valor (candidato_form.js la muestra) — así no tapa nada ni
+           aparece sin venir al caso cuando no se tocó el componente. -->
+      <div id="bloque-palabra-excluir" class="bloque-palabra-excluir" hidden>
+        <p>
+          <label for="{{ form.palabra_excluir.id_for_label }}">{{ form.palabra_excluir.label }}</label>
+          {{ form.palabra_excluir }}
+        </p>
+        <p class="subtitulo">{{ form.palabra_excluir.help_text }}</p>
+      </div>
+
+      <p class="campo-marca">
+        <label for="id_marca_texto">Marca</label>
+        <input type="text" name="marca_texto" id="id_marca_texto" autocomplete="off"
+               placeholder="Escribí para buscar…" maxlength="100"
+               value="{{ form.marca_texto.value|default:'' }}">
+        {{ form.marca }}
+        <ul id="candidato-marca-sugerencias" class="sugerencias" hidden></ul>
+        <span class="subtitulo">Si no existe, se crea sola al guardar.</span>
+      </p>
+
+      <!-- Sugerencia de marca para cuando todavía no hay ninguna cargada (ver
+           sugerir_marca_para_candidato en scraping/ml_sugerencias.py) — catálogo
+           exacto, parecido (abreviaturas/typos contra marcas ya cargadas), heurística
+           cruda y ML, en ese orden. Compacta a propósito (una sola línea): el origen
+           queda solo como tooltip (title), no como texto visible, y nunca se
+           autocompleta sola. -->
+      {% if sugerencia_marca %}
+        <div class="sugerencia-marca-compacta" id="bloque-sugerencia-marca"
+             title="{% if sugerencia_marca.origen == 'catalogo' %}Ya está en el catálogo
+             {% elif sugerencia_marca.origen == 'parecido' %}Parecida a una marca ya cargada
+             {% elif sugerencia_marca.origen == 'heuristica' %}Lo que sobra del nombre, sin confirmar
+             {% else %}Sugerida por el modelo ({% widthratio sugerencia_marca.confianza 1 100 %}% de confianza){% endif %}">
+          <span>Sugerencia:</span>
+          <!-- Casi siempre una sola opción — con la heurística "lo que sobra" y más de
+               una palabra, viene una opción por palabra más una última con todas
+               juntas (ver sugerir_marca_para_candidato), porque esa heurística no
+               distingue cuál palabra es la marca de verdad. -->
+          {% for opcion in sugerencia_marca.opciones %}
+            <span class="sugerencia-marca-opcion">
+              <strong>{{ opcion }}</strong>
+              <button type="button" class="boton-usar-sugerencia-marca" data-sugerencia="{{ opcion }}">Usar</button>
+            </span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <p>
+        <label for="{{ form.tipo.id_for_label }}">Tipo</label>
+        {{ form.tipo }}
+      </p>
+
+      <p>
+        <label for="{{ form.cantidad_referencia.id_for_label }}">Cantidad de referencia</label>
+        {{ form.cantidad_referencia }}
+      </p>
+
+      <p>
+        <label for="{{ form.unidad_medida.id_for_label }}">Unidad de medida</label>
+        {{ form.unidad_medida }}
+      </p>
+
+      <p class="campo-checkbox">{{ form.disponible }} <label for="{{ form.disponible.id_for_label }}">Disponible</label></p>
+      <p class="campo-checkbox">{{ form.en_oferta }} <label for="{{ form.en_oferta.id_for_label }}">En oferta</label></p>
+
+      <button type="submit" class="boton-gestion">Guardar</button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/candidato_form.js' %}" defer></script>
+{% endblock %}

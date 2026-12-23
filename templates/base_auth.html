@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}MercosurIndex{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="auth-body">
+  <!-- Ola vertical que separa el degradado de marca del formulario — antes era una línea
+       recta (grid de 2 columnas iguales), ahora el borde serpentea de arriba a abajo
+       yendo de izquierda a derecha. clipPathUnits="objectBoundingBox" para que escale
+       con cualquier alto de pantalla. Una sola vez acá (no en cada template) porque
+       login y registro comparten este layout. -->
+  <svg width="0" height="0" style="position: absolute;">
+    <clipPath id="auth-ola-clip" clipPathUnits="objectBoundingBox">
+      <path d="M0.3,0 C0.3,0.165 0.444,0.165 0.444,0.33 C0.444,0.495 0.513,0.495 0.513,0.66 C0.513,0.83 0.66,0.83 0.66,1 L1,1 L1,0 Z"></path>
+    </clipPath>
+  </svg>
+  <!-- Flecha para volver a la landing, arriba a la izquierda — fixed (no adentro de
+       .auth-pantalla) para que quede siempre por encima de la ola/el panel blanco,
+       sin importar su z-index. -->
+  <a href="{% url 'dashboard:landing' %}" class="auth-volver" aria-label="Volver al inicio">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M5 12l7-7M5 12l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  {% if messages %}
+    <ul class="mensajes auth-mensajes">
+      {% for message in messages %}
+        <li class="mensaje mensaje-{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% block contenido %}{% endblock %}
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

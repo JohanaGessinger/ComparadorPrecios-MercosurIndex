@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Dashboard - MercosurIndex{% endblock %}
+{% block body_class %}dashboard-body{% endblock %}
+
+{% block contenido %}
+  <!-- Banner con el mismo degradado de toda la página, borde de abajo ondulado (clip-path
+       ya definido una vez en base.html) y el título adentro. -->
+  <div class="dashboard-banner">
+    <h1 class="dashboard-titulo" id="dashboard-titulo">Dashboard</h1>
+    <!-- Menú chiquito: reemplaza al título "Dashboard" cuando hay una sección abierta (las
+         tarjetas grandes se ocultan). "Inicio" vuelve a las tarjetas grandes. -->
+    <nav class="dashboard-menu-mini" id="dashboard-menu-mini" aria-label="Secciones del Dashboard" hidden>
+      <button type="button" id="dashboard-volver" class="dashboard-mini-item dashboard-mini-inicio">&larr; Inicio</button>
+      <button type="button" data-slide="0" class="dashboard-mini-item dashboard-menu-item-celeste">Ofertas por comercio</button>
+      <button type="button" data-slide="1" class="dashboard-mini-item dashboard-menu-item-verde">% de descuento</button>
+      <button type="button" data-slide="2" class="dashboard-mini-item dashboard-menu-item-rojo">Día con más ofertas</button>
+      <button type="button" data-slide="3" class="dashboard-mini-item dashboard-menu-item-mostaza">Evolución de precios</button>
+    </nav>
+  </div>
+
+  <!-- Ola grande de "entrada": fondo sólido celeste fijo (igual que la base del banner)
+       y una curva BIEN visible que revela el color de la diapositiva activa —
+       carousel_dashboard.js actualiza --color-slide-actual en :root, así esta ola y la
+       de "salida" de más abajo quedan sincronizadas con el carrusel. -->
+  <div class="carousel-ola-entrada" aria-hidden="true"></div>
+
+  <!-- Franja con el menú, mismo color sólido que el carrusel de abajo (sin corte entre
+       los dos, es una sola superficie de color). -->
+  <div class="dashboard-franja-menu" id="dashboard-franja-menu">
+    <!-- Menú de acceso rápido a cada sección — ahora que el Dashboard es un carrusel
+         (ver dashboard-carousel más abajo) estos botones no navegan por ancla, saltan
+         directo a esa diapositiva (carousel_dashboard.js los lee por data-slide). Cada
+         uno tiene el mismo color que la sección a la que lleva. -->
+    <!-- Cada opción es una tarjeta que ya dice el resultado (calculado en
+         views._resumen_menu_dashboard), con el nombre de la sección chiquito arriba. -->
+    <nav class="dashboard-menu" aria-label="Secciones del Dashboard">
+      <button type="button" data-slide="0" class="dashboard-menu-item dashboard-menu-item-celeste">
+        <span class="dashboard-menu-top">
+          <span class="dashboard-menu-seccion">Ofertas por comercio</span>
+          <svg aria-hidden="true" class="dashboard-menu-icono" width="66" height="39" viewBox="0 0 84 48">
+            <rect x="2"  y="6"  width="12" height="42" rx="2" fill="#07A751"/>
+            <rect x="19" y="18" width="12" height="30" rx="2" fill="#0A0A27" opacity=".35"/>
+            <rect x="36" y="24" width="12" height="24" rx="2" fill="#0A0A27" opacity=".35"/>
+            <rect x="53" y="30" width="12" height="18" rx="2" fill="#0A0A27" opacity=".35"/>
+            <rect x="70" y="36" width="12" height="12" rx="2" fill="#0A0A27" opacity=".35"/>
+          </svg>
+        </span>
+        <span class="dashboard-menu-resultado">
+          {% if resumen_menu.actual %}<strong>{{ resumen_menu.actual.comercio }}</strong> es actualmente el súper con más ofertas: <strong>{{ resumen_menu.actual.cantidad }}</strong>{% else %}Todavía no hay ofertas registradas{% endif %}
+        </span>
+        <span class="dashboard-menu-footer">
+          <span class="dashboard-menu-hint"><b>Hacé clic en la tarjeta</b> para ver cuántas ofertas tiene cada supermercado</span>
+          <span class="dashboard-menu-pill">Ver gráfico <span class="dashboard-menu-flecha">&rarr;</span></span>
+        </span>
+      </button>
+      <!-- Orden de las tarjetas pedido: "% de descuento" segunda y "Día con más ofertas"
+           tercera (cada una sigue abriendo su propia diapositiva por data-slide). -->
+      <button type="button" data-slide="1" class="dashboard-menu-item dashboard-menu-item-verde">
+        <span class="dashboard-menu-top">
+          <span class="dashboard-menu-seccion">% de descuento</span>
+          <svg aria-hidden="true" class="dashboard-menu-icono" width="66" height="39" viewBox="0 0 84 48">
+            <rect x="2" y="4"  width="80" height="8" rx="4" fill="#0A0A27" opacity=".15"/>
+            <rect x="2" y="4"  width="70" height="8" rx="4" fill="#07A751"/>
+            <rect x="2" y="20" width="80" height="8" rx="4" fill="#0A0A27" opacity=".15"/>
+            <rect x="2" y="20" width="52" height="8" rx="4" fill="#0A0A27" opacity=".35"/>
+            <rect x="2" y="36" width="80" height="8" rx="4" fill="#0A0A27" opacity=".15"/>
+            <rect x="2" y="36" width="38" height="8" rx="4" fill="#0A0A27" opacity=".35"/>
+          </svg>
+        </span>
+        <span class="dashboard-menu-resultado">
+          {% if resumen_menu.descuento %}<strong>{{ resumen_menu.descuento.comercio }}</strong> da el mayor descuento promedio: <strong>{{ resumen_menu.descuento.porcentaje }}%</strong>{% else %}Todavía no hay descuentos registrados{% endif %}
+        </span>
+        <span class="dashboard-menu-footer">
+          <span class="dashboard-menu-hint"><b>Hacé clic en la tarjeta</b> para comparar el descuento promedio de cada supermercado</span>
+          <span class="dashboard-menu-pill">Ver gráfico <span class="dashboard-menu-flecha">&rarr;</span></span>
+        </span>
+      </button>
+      <button type="button" data-slide="2" class="dashboard-menu-item dashboard-menu-item-rojo">
+        <span class="dashboard-menu-top">
+          <span class="dashboard-menu-seccion">Día con más ofertas</span>
+          <svg aria-hidden="true" class="dashboard-menu-icono" width="66" height="39" viewBox="0 0 84 48">
+            <rect x="1"  y="28" width="9" height="20" rx="2" fill="#0A0A27" opacity=".35"/>
+            <rect x="13" y="24" width="9" height="24" rx="2" fill="#0A0A27" opacity=".35"/>
+            <rect x="25" y="26" width="9" height="22" rx="2" fill="#0A0A27" opacity=".35"/>
+            <rect x="37" y="20" width="9" height="28" rx="2" fill="#0A0A27" opacity=".35"/>
+            <rect x="49" y="4"  width="9" height="44" rx="2" fill="#07A751"/>
+            <rect x="61" y="16" width="9" height="32" rx="2" fill="#0A0A27" opacity=".35"/>
+            <rect x="73" y="30" width="9" height="18" rx="2" fill="#0A0A27" opacity=".35"/>
+          </svg>
+        </span>
+        <span class="dashboard-menu-resultado">
+          {% if resumen_menu.dia_semana %}Los <strong>{{ resumen_menu.dia_semana.dia }}</strong> son los días con más ofertas: <strong>{{ resumen_menu.dia_semana.promedio }}</strong> en promedio{% else %}Todavía no hay ofertas registradas{% endif %}
+        </span>
+        <span class="dashboard-menu-footer">
+          <span class="dashboard-menu-hint"><b>Hacé clic en la tarjeta</b> para ver el promedio de ofertas de cada día de la semana</span>
+          <span class="dashboard-menu-pill">Ver gráfico <span class="dashboard-menu-flecha">&rarr;</span></span>
+        </span>
+      </button>
+      <button type="button" data-slide="3" class="dashboard-menu-item dashboard-menu-item-mostaza">
+        <span class="dashboard-menu-top">
+          <span class="dashboard-menu-seccion">Evolución de precios</span>
+          <svg aria-hidden="true" class="dashboard-menu-icono" width="66" height="39" viewBox="0 0 84 48" fill="none">
+            <polyline points="2,38 16,32 30,34 44,22 58,26 72,12 82,8" stroke="#07A751" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="2,44 16,40 30,42 44,36 58,38 72,30 82,30" stroke="#0A0A27" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="dashboard-menu-resultado">Comparar evolución de precios de productos</span>
+        <span class="dashboard-menu-footer">
+          <span class="dashboard-menu-hint"><b>Hacé clic en la tarjeta</b> para ver cómo cambió el precio de cada producto con el tiempo</span>
+          <span class="dashboard-menu-pill">Ver gráfico <span class="dashboard-menu-flecha">&rarr;</span></span>
+        </span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Carrusel: una sección = una diapositiva a pantalla completa (carousel_dashboard.js
+       maneja mostrar/ocultar). Las secciones se apilan todas una encima de la otra
+       (position:absolute) en vez de una debajo de la otra — por eso ya no hay olas
+       sueltas entre cada <section> como antes de "ola de entrada" y "ola de salida"
+       (ver arriba/abajo de este bloque), que enmarcan TODO el carrusel, no cada
+       diapositiva. Las flechas/contador navegan; el swipe vertical (touch) también. -->
+  <!-- Arranca oculto: en el Dashboard se ven solo las tarjetas del menú, y recién al
+       tocar una se abre el carrusel en esa sección (ver carousel_dashboard.js). -->
+  <div class="dashboard-carousel" id="dashboard-carousel" hidden>
+    <section id="ofertas-comercio"
+    data-url-ofertas="{% url 'dashboard:api_ofertas_comercio' %}"
+    data-url-marcas="{% url 'dashboard:api_marcas' %}"
+    data-url-tipos="{% url 'dashboard:api_tipos' %}"
+    data-url-logos="{% static 'img/comercios/' %}">
+    <div class="dashboard-tarjeta primera-seccion">
+      <!-- Sin <h2> acá a propósito: el título "Ofertas por comercio" ya lo pone el
+           gráfico (Chart.js, plugins.title) — tenerlo repetido como encabezado grande
+           de la diapositiva Y como título del gráfico era ruido de más. -->
+      <p id="ofertas-comercio-resumen" class="resumen-sencillo" hidden>
+        <span class="resumen-sencillo-texto"></span>
+      </p>
+
+      <div class="ofertas-comercio-paneles">
+        <div class="ofertas-comercio-panel">
+          <!-- Filtros: Categoría y Marca; los días como chips para marcar (varios a la vez,
+               sin marcar = todos) y "Solo la última actualización" como botón que se
+               prende/apaga, igual que "Solo la última semana" de "Día con más ofertas". -->
+          <!-- Cada filtro en su propia tarjetita (filtros-tarjetas): Categoría y Marca lado
+               a lado, días y "última actualización" abajo, cada uno en la suya. Sin títulos
+               afuera: "Categoría" es la primera opción del desplegable (= todas) y "Marca"
+               el texto de ayuda del campo (aria-label para lectores de pantalla). -->
+          <form id="ofertas-comercio-filtros" class="filtros filtros-tarjetas" autocomplete="off">
+            <label class="filtro-tarjeta">
+              <select name="categoria" id="ofertas-comercio-categoria" aria-label="Categoría">
+                <option value="">Categoría</option>
+                {% for categoria in categorias %}<option value="{{ categoria.id }}">{{ categoria.nombre }}</option>{% endfor %}
+              </select>
+            </label>
+
+            <label class="filtro-tarjeta campo-marca">
+              <input type="text" id="ofertas-comercio-marca-texto" placeholder="Marca" aria-label="Marca" maxlength="60">
+              <input type="hidden" name="marca" id="ofertas-comercio-marca-id">
+              <ul id="ofertas-comercio-marca-sugerencias" class="sugerencias" hidden></ul>
+            </label>
+
+            <fieldset class="filtro-tarjeta chips-dias" aria-label="Días (sin marcar = todos)">
+              <label class="chip-dia"><input type="checkbox" name="dia" value="lunes"><span>Lunes</span></label>
+              <label class="chip-dia"><input type="checkbox" name="dia" value="miercoles"><span>Miércoles</span></label>
+              <label class="chip-dia"><input type="checkbox" name="dia" value="viernes"><span>Viernes</span></label>
+            </fieldset>
+
+            <div class="filtro-tarjeta filtro-tarjeta-boton">
+              <input type="hidden" name="ultima_actualizacion" id="ofertas-comercio-ultima">
+              <button type="button" id="ofertas-comercio-ultima-boton" class="boton-comparar-semanas" aria-pressed="false">
+                Solo la última actualización
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="ofertas-comercio-panel ofertas-comercio-panel-grafico">
+          <h3 class="titulo-grafico">{% include "dashboard/_icono_grafico.html" %}<span id="ofertas-comercio-titulo-grafico">Ofertas por comercio</span></h3>
+          <p id="ofertas-comercio-grafico-vacio" class="evo-grafico-estado">No hay ofertas para ese filtro.</p>
+          <canvas id="ofertas-comercio-grafico" height="320" hidden></canvas>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section id="ofertas-porcentaje"
+    data-url-ofertas="{% url 'dashboard:api_ofertas_porcentaje' %}"
+    data-url-marcas="{% url 'dashboard:api_marcas' %}"
+    data-url-logos="{% static 'img/comercios/' %}">
+    <div class="dashboard-tarjeta">
+      <!-- Sin <h2> acá: mismo criterio que "Ofertas por comercio" (ver ese comentario) —
+           el título ya lo pone el gráfico. -->
+      <p id="ofertas-porcentaje-resumen" class="resumen-sencillo" hidden>
+        <span class="resumen-sencillo-texto"></span>
+      </p>
+
+      <div class="ofertas-porcentaje-paneles">
+        <div class="ofertas-porcentaje-panel">
+          <!-- Misma estética que "Ofertas por comercio": cada filtro en su tarjetita y el
+               nombre del filtro adentro del campo (aria-label para lectores de pantalla). -->
+          <form id="ofertas-porcentaje-filtros" class="filtros filtros-tarjetas" autocomplete="off">
+            <label class="filtro-tarjeta">
+              <select name="componente" id="ofertas-porcentaje-componente" aria-label="Componente">
+                <option value="">Componente</option>
+                {% for componente in componentes %}<option value="{{ componente.id }}">{{ componente.nombre }}</option>{% endfor %}
+              </select>
+            </label>
+
+            <label class="filtro-tarjeta campo-marca">
+              <input type="text" id="ofertas-porcentaje-marca-texto" placeholder="Marca" aria-label="Marca" maxlength="60">
+              <input type="hidden" name="marca" id="ofertas-porcentaje-marca-id">
+              <ul id="ofertas-porcentaje-marca-sugerencias" class="sugerencias" hidden></ul>
+            </label>
+
+            <!-- Mismo armado que "Ofertas por comercio": días como chips para marcar y
+                 "Solo la última actualización" como botón que se prende/apaga. -->
+            <fieldset class="filtro-tarjeta chips-dias" aria-label="Días (sin marcar = todos)">
+              <label class="chip-dia"><input type="checkbox" name="dia" value="lunes"><span>Lunes</span></label>
+              <label class="chip-dia"><input type="checkbox" name="dia" value="miercoles"><span>Miércoles</span></label>
+              <label class="chip-dia"><input type="checkbox" name="dia" value="viernes"><span>Viernes</span></label>
+            </fieldset>
+
+            <div class="filtro-tarjeta filtro-tarjeta-boton">
+              <input type="hidden" name="ultima_actualizacion" id="ofertas-porcentaje-ultima">
+              <button type="button" id="ofertas-porcentaje-ultima-boton" class="boton-comparar-semanas" aria-pressed="false">
+                Solo la última actualización
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="ofertas-porcentaje-panel ofertas-porcentaje-panel-grafico">
+          <h3 class="titulo-grafico">{% include "dashboard/_icono_grafico.html" %}<span id="ofertas-porcentaje-titulo-grafico">Porcentaje de descuento por comercio</span></h3>
+          <p id="ofertas-porcentaje-grafico-vacio" class="evo-grafico-estado">No hay ofertas para ese filtro.</p>
+          <canvas id="ofertas-porcentaje-grafico" height="320" hidden></canvas>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section id="ofertas-dia" data-url-ofertas="{% url 'dashboard:api_ofertas_dia' %}"
+    data-url-logos="{% static 'img/comercios/' %}">
+    <div class="dashboard-tarjeta">
+      <!-- Sin <h2>: misma estética que "Ofertas por comercio" — la frase de arriba ya dice
+           el resultado (la arma ofertas.js con los datos del gráfico). -->
+      <p id="ofertas-dia-resumen" class="resumen-sencillo" hidden>
+        <span class="resumen-sencillo-texto"></span>
+      </p>
+
+      <div class="ofertas-dia-paneles">
+        <div class="ofertas-dia-panel">
+          <!-- Comercios como logos con un tilde (antes un <select>): se pueden marcar varios,
+               sin ninguno marcado cuenta todos. El src de cada logo lo pone ofertas.js
+               (MAPA_LOGOS); si un comercio no tiene logo queda su nombre. -->
+          <form id="ofertas-dia-filtros" class="ofertas-dia-filtros" autocomplete="off">
+            <fieldset class="logos-comercio" aria-label="Comercios (sin marcar = todos)">
+              {% for comercio in comercios_con_ofertas %}
+                <label class="logo-check" title="{{ comercio.nombre }} ({{ comercio.region.pais.codigo_iso }})">
+                  <input type="checkbox" name="comercio" value="{{ comercio.id }}">
+                  <img data-logo-de="{{ comercio.nombre }}" alt="{{ comercio.nombre }}" hidden>
+                  <span class="logo-check-nombre">{{ comercio.nombre }}</span>
+                  <span class="logo-check-tilde" aria-hidden="true">&#10003;</span>
+                </label>
+              {% endfor %}
+            </fieldset>
+
+            <!-- Prendido: el gráfico usa solo los últimos 7 días en vez de todo el histórico. -->
+            <button type="button" id="ofertas-dia-semanas" class="boton-comparar-semanas" aria-pressed="false">
+              Solo la última semana
+            </button>
+          </form>
+        </div>
+
+        <div class="ofertas-dia-panel ofertas-dia-panel-grafico">
+          <h3 class="titulo-grafico">{% include "dashboard/_icono_grafico.html" %}<span id="ofertas-dia-titulo-grafico">Ofertas por día (histórico)</span></h3>
+          <p id="ofertas-dia-grafico-vacio" class="evo-grafico-estado">No hay ofertas para ese filtro.</p>
+          <canvas id="ofertas-dia-grafico" height="320" hidden></canvas>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section id="evolucion"
+    data-url-buscar="{% url 'dashboard:api_buscar' %}"
+    data-url-marcas="{% url 'dashboard:api_marcas' %}"
+    data-url-historial="{% url 'dashboard:api_historial_multiple' %}">
+    <!-- Todo (título, filtros, gráfico y el deslizador de productos) adentro de UNA
+         tarjeta blanca grande — antes eran piezas sueltas una debajo de la otra y no se
+         leía como una sola sección. El ensanche a todo el ancho de pantalla lo hace
+         .dashboard-tarjeta (compartida con las otras 2 secciones de abajo, ver
+         styles.css) — ahora que el fondo de toda la página es el degradé, estas 3
+         tarjetas blancas son las que quedan "en blanco" sobre ese fondo. -->
+    <div class="dashboard-tarjeta evo-contenedor">
+      <!-- La píldora verde de arriba es el botón "Ver resumen" (abre la tarjeta del resumen
+           encima del gráfico). Conserva la clase evo-titulo porque evolucion.js mide su
+           alto para repartir el espacio. -->
+      <button type="button" id="evo-boton-resumen" class="resumen-sencillo evo-titulo evo-boton-resumen-pildora"
+              aria-expanded="false" aria-controls="evo-resumen">
+        Ver resumen
+      </button>
+
+      <!-- "Resumen": se abre EN EL LUGAR de la píldora "Ver resumen" (que se oculta) y empuja
+           un poco hacia abajo al gráfico y la lista, sin taparlos. Lo arma evolucion.js con
+           los mismos datos del gráfico. -->
+      <div id="evo-resumen" class="evo-resumen" role="region" aria-label="Resumen del gráfico" hidden>
+        <div class="evo-resumen-encabezado">
+          <h4>Resumen</h4>
+          <button type="button" id="evo-resumen-cerrar" class="evo-resumen-cerrar" aria-label="Cerrar resumen">&times;</button>
+        </div>
+        <ul id="evo-resumen-lista"></ul>
+      </div>
+
+      <!-- Antes: el form de filtros solo, el canvas arriba (escondido hasta elegir un
+           producto) y las tarjetas de resultado en una grilla común. Ahora: filtros y
+           gráfico van en dos tarjetas lado a lado (el gráfico ya tiene SU tarjeta propia
+           desde el principio, con un estado vacío en vez de desaparecer del todo), y los
+           productos quedan abajo de las dos, en un deslizador horizontal. -->
+      <div class="evo-paneles">
+      <div class="evo-panel">
+        <!-- Solo el buscador y la moneda (se sacaron Comercio/Componente/Categoría/País/Marca),
+             cada uno en su tarjetita, con el nombre adentro del campo. -->
+        <form id="evo-filtros" class="filtros filtros-tarjetas" autocomplete="off">
+          <label class="filtro-tarjeta">
+            <input type="search" name="q" id="evo-texto" placeholder="Buscar por nombre" aria-label="Buscar por nombre" maxlength="80">
+          </label>
+
+          <label class="filtro-tarjeta">
+            <select name="moneda" id="evo-moneda" aria-label="Moneda">
+              {% for moneda in monedas %}<option value="{{ moneda }}"{% if moneda == "ARS" %} selected{% endif %}>Moneda: {{ moneda }}</option>{% endfor %}
+            </select>
+          </label>
+        </form>
+      </div>
+
+      <div class="evo-panel evo-panel-grafico">
+        <!-- Título del gráfico ("Ver resumen" ahora es la píldora verde de arriba). -->
+        <div class="evo-grafico-encabezado">
+          <h3 class="titulo-grafico">{% include "dashboard/_icono_grafico.html" %}<span id="evo-titulo-grafico">Evolución de precio</span></h3>
+        </div>
+        <p id="evo-grafico-vacio" class="evo-grafico-estado">Tocá hasta 5 productos de la lista para verlos acá.</p>
+        <canvas id="evo-grafico" height="320" hidden></canvas>
+
+        <!-- La selección actual (qué hay tildado, botón para sacarlos) pegada debajo del
+             gráfico al que afecta. -->
+
+        <!-- Leyenda propia, DEBAJO del gráfico (la de Chart.js de arriba se apagó): color +
+             nombre de cada producto. Tocar un nombre, o su línea en el gráfico, lo marca y
+             activa "Eliminar producto" (en rojo). Reemplaza a los chips, al "3/5
+             seleccionados" y a "Quitar selección". -->
+        <div id="evo-seleccion" class="evo-leyenda" hidden>
+          <ul id="evo-seleccion-lista" class="evo-leyenda-lista"></ul>
+          <button type="button" id="evo-eliminar-producto" class="evo-boton-eliminar" disabled>Eliminar producto</button>
+        </div>
+      </div>
+
+      <!-- Antes el deslizador de productos iba abajo de filtros+gráfico, horizontal —
+           con todo (selección + lista) apilado no entraba en una pantalla y aparecía
+           scroll de la diapositiva entera. Ahora es una tercera columna, con su propio
+           scroll vertical adentro (ver .evo-panel-productos en styles.css), así entra
+           igual de alto que filtros/gráfico. -->
+      <div class="evo-panel evo-panel-productos">
+        <!-- El estado (cantidad de resultados / "buscando…" / etc, lo arma evolucion.js)
+             va al lado del título, no en su propia línea — así queda más alto libre para
+             la lista de tarjetas de abajo. -->
+        <div class="evo-panel-productos-titulo">
+          <h3>Productos</h3>
+          <p id="evo-estado" class="estado" role="status" aria-live="polite">Escribí en el buscador para ver productos.</p>
+        </div>
+
+        <!-- Lista vertical con scroll propio (ya no es un deslizador horizontal, no hace
+             falta flechita — queda oculta en vez de borrarla, así el JS que les engancha
+             el listener no se rompe). -->
+        <div id="evo-tarjetas-wrap" class="evo-tarjetas-wrap" hidden>
+          <button type="button" id="evo-flecha-prev" class="evo-flecha evo-flecha-prev" aria-label="Productos anteriores" hidden>‹</button>
+          <div id="evo-tarjetas" class="tarjetas"></div>
+          <button type="button" id="evo-flecha-next" class="evo-flecha evo-flecha-next" aria-label="Productos siguientes" hidden>›</button>
+        </div>
+      </div>
+      </div>
+    </div>
+    </section>
+
+    <div class="carousel-controles">
+      <button type="button" id="carousel-prev" class="carousel-flecha" aria-label="Sección anterior">&#9650;</button>
+      <p id="carousel-contador" class="carousel-contador" aria-live="polite">1 / 4</p>
+      <button type="button" id="carousel-next" class="carousel-flecha" aria-label="Sección siguiente">&#9660;</button>
+    </div>
+  </div>
+
+  <!-- Ola grande de "salida": arranca con el color de la diapositiva activa (sin corte
+       con el carrusel de arriba) y una curva BIEN visible en degradé. Hace de footer de
+       esta página (el <footer> real de base.html acá se oculta, ver .dashboard-body
+       .footer-ola/.footer-franja en styles.css). Sin logo, redes ni texto: se sacaron a
+       pedido, queda solo la ola. -->
+  <div class="carousel-ola-salida"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3"></script>
+  <script src="{% static 'js/ofertas.js' %}" defer></script>
+  <script src="{% static 'js/evolucion.js' %}" defer></script>
+  <script src="{% static 'js/panel.js' %}" defer></script>
+  <script src="{% static 'js/carousel_dashboard.js' %}" defer></script>
+{% endblock %}

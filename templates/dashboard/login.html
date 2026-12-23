@@ -1,0 +1,56 @@
+{% extends "base_auth.html" %}
+{% load static %}
+{% block titulo %}Ingresar - Index Mercosur{% endblock %}
+
+{% block contenido %}
+  <div class="auth-pantalla">
+    {% include "dashboard/_auth_lateral.html" %}
+
+    <div class="auth-formulario auth-formulario-login">
+      <div class="auth-formulario-contenido">
+        <h2>Qué bueno verte de nuevo.</h2>
+
+        <form method="post" class="auth-form" novalidate>
+          {% csrf_token %}
+
+          <div class="auth-campo">
+            <label for="{{ form.username.id_for_label }}">Usuario</label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icono">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-4 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              {{ form.username }}
+            </div>
+            {% if form.username.errors %}<p class="auth-error">{{ form.username.errors.0 }}</p>{% endif %}
+          </div>
+
+          <div class="auth-campo">
+            <label for="{{ form.password.id_for_label }}">Contraseña</label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icono">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+              {{ form.password }}
+              <button type="button" class="auth-mostrar-pass" aria-label="Mostrar contraseña">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+            {% if form.password.errors %}<p class="auth-error">{{ form.password.errors.0 }}</p>{% endif %}
+          </div>
+
+          {% if form.non_field_errors %}
+            <p class="auth-error">{{ form.non_field_errors.0 }}</p>
+          {% endif %}
+
+          <button type="submit" class="auth-boton">Ingresar ↗</button>
+        </form>
+
+        <p class="auth-pie">¿Todavía no tenés cuenta? <a href="{% url 'dashboard:registro' %}">Registrate</a></p>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

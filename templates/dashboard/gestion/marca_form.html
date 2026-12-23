@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}{% if object %}Editar{% else %}Nueva{% endif %} marca - MercosurIndex{% endblock %}
+{% block body_class %}gestion-body{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+  <div class="gestion">
+    <a href="{% url 'dashboard:gestion_marcas' %}" class="volver">&larr; Volver a la lista</a>
+    <h1>{% if object %}Editar «{{ object.nombre }}»{% else %}Nueva marca{% endif %}</h1>
+
+    <form method="post" class="form-gestion">
+      {% csrf_token %}
+      {{ form.as_p }}
+
+      <h2>Alias</h2>
+      <p class="subtitulo">Otras formas de escribir esta marca que puede traer un sitio scrapeado — ej: "7UP" para "Seven Up". Detectar cualquiera de los alias asigna la marca.</p>
+
+      {{ formset_alias.management_form }}
+      {% if formset_alias.non_form_errors %}
+        <p class="mensaje mensaje-error">{{ formset_alias.non_form_errors }}</p>
+      {% endif %}
+      <table class="tabla-gestion tabla-formset">
+        <thead>
+          <tr><th>Texto</th><th>Borrar</th></tr>
+        </thead>
+        <tbody>
+          {% for formulario_alias in formset_alias %}
+            <tr>
+              <td>{{ formulario_alias.id }}{{ formulario_alias.texto }}</td>
+              <td>{% if formulario_alias.instance.pk %}{{ formulario_alias.DELETE }}{% endif %}</td>
+            </tr>
+            {% if formulario_alias.errors %}
+              <tr><td colspan="2" class="mensaje mensaje-error">{{ formulario_alias.errors }}</td></tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <button type="submit" class="boton-gestion">Guardar</button>
+    </form>
+  </div>
+{% endblock %}

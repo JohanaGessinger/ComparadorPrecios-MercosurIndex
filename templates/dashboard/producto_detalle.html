@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %} 
+{% block titulo %}{{ producto.nombre }} - MercosurIndex{% endblock %}
+
+{% block contenido %}
+  <a href="{% url 'dashboard:index' %}" class="volver">&larr; Volver al comparador</a>
+  <h1>{{ producto.nombre }}</h1>
+
+  <div class="tarjeta-grafico-producto">
+    <p class="subtitulo">Evolución de precio por comercio</p>
+    <div class="grafico-producto-wrap">
+      <canvas id="grafico-precios" data-url="{% url 'dashboard:api_historial_precios' producto.slug %}"></canvas>
+    </div>
+  </div>
+
+  <h2>Comercios relevados</h2>
+  <ul>
+    {% for comercio in comercios %}
+      <li>{{ comercio.nombre }} ({{ comercio.pais.nombre }})</li>
+    {% endfor %}
+  </ul>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3"></script>
+  <script src="{% static 'js/grafico.js' %}" defer></script>
+{% endblock %}

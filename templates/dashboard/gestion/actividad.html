@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Actividad - MercosurIndex{% endblock %}
+{% block body_class %}actividad-body{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+  <div class="gestion">
+    <div class="gestion-cabecera gestion-cabecera-centrada">
+      <h1>Actividad</h1>
+    </div>
+
+    {{ usuarios_por_rol|json_script:"datos-usuarios-rol" }}
+    {{ duracion_por_rol|json_script:"datos-duracion-rol" }}
+    {{ cierre_sesion|json_script:"datos-cierre-sesion" }}
+    {{ top_comercios|json_script:"datos-top-comercios" }}
+    {{ top_marcas|json_script:"datos-top-marcas" }}
+    {{ uso_filtros|json_script:"datos-uso-filtros" }}
+
+    <!-- Primero Búsquedas y después Accesos (orden pedido). -->
+    <div class="tarjeta-actividad tarjeta-actividad-busquedas">
+      <h2>Búsquedas</h2>
+      <p class="subtitulo">{{ total_busquedas }} búsquedas registradas en total.</p>
+
+      <div class="resumen-busquedas">
+        <div class="resumen-busquedas-tarjeta">
+          <h3>Comercios más consultados</h3>
+          <canvas id="grafico-top-comercios" height="340"></canvas>
+        </div>
+        <div class="resumen-busquedas-tarjeta">
+          <h3>Marcas más consultadas</h3>
+          <canvas id="grafico-top-marcas" height="340"></canvas>
+        </div>
+        <div class="resumen-busquedas-tarjeta">
+          <h3>Uso de cada filtro</h3>
+          <canvas id="grafico-uso-filtros" height="340"></canvas>
+        </div>
+      </div>
+
+      <button type="button" id="boton-ver-busquedas" class="boton-gestion">Ver todos los registros</button>
+
+      <div id="bloque-busquedas" hidden>
+        <table class="tabla-gestion">
+          <thead>
+            <tr>
+              <th>Usuario</th><th>Cuándo</th><th>Componente</th><th>Marca</th><th>País</th>
+              <th>Comercio</th><th>Texto</th><th>Moneda</th><th>Resultados</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for busqueda in pagina_busquedas %}
+              <tr>
+                <td>{{ busqueda.usuario.first_name|default:busqueda.usuario.username|default:"—" }}</td>
+                <td>{{ busqueda.fecha_hora|date:"d/m/Y H:i" }}</td>
+                <td>{{ busqueda.componente.nombre|default:"—" }}</td>
+                <td>{{ busqueda.marca.nombre|default:"—" }}</td>
+                <td>{{ busqueda.pais.nombre|default:"—" }}</td>
+                <td>{{ busqueda.comercio.nombre|default:"—" }}</td>
+                <td>{{ busqueda.texto|default:"—" }}</td>
+                <td>{{ busqueda.moneda|default:"—" }}</td>
+                <td>{{ busqueda.cantidad_resultados }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="9">Todavía no hay búsquedas registradas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% if pagina_busquedas.has_other_pages %}
+          <nav class="paginacion">
+            {% if pagina_busquedas.has_previous %}
+              <a href="?pagina_busquedas={{ pagina_busquedas.previous_page_number }}&pagina_accesos={{ pagina_accesos.number }}&pagina_auditoria={{ pagina_auditoria.number }}" class="boton-secundario">&larr; Anterior</a>
+            {% endif %}
+            <span>Página {{ pagina_busquedas.number }} de {{ pagina_busquedas.paginator.num_pages }}</span>
+            {% if pagina_busquedas.has_next %}
+              <a href="?pagina_busquedas={{ pagina_busquedas.next_page_number }}&pagina_accesos={{ pagina_accesos.number }}&pagina_auditoria={{ pagina_auditoria.number }}" class="boton-secundario">Siguiente &rarr;</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="tarjeta-actividad tarjeta-actividad-accesos">
+      <h2>Accesos</h2>
+
+      <div class="resumen-busquedas">
+        <div class="resumen-busquedas-tarjeta">
+          <h3>Usuarios por rol que se loguearon</h3>
+          <canvas id="grafico-usuarios-rol" height="340"></canvas>
+        </div>
+        <div class="resumen-busquedas-tarjeta">
+          <h3>Duración promedio de sesión por rol</h3>
+          <canvas id="grafico-duracion-rol" height="340"></canvas>
+        </div>
+        <div class="resumen-busquedas-tarjeta">
+          <h3>¿Cerraron sesión?</h3>
+          <canvas id="grafico-cierre-sesion" height="340"></canvas>
+        </div>
+      </div>
+
+      <button type="button" id="boton-ver-accesos" class="boton-gestion">Ver todos los registros</button>
+
+      <div id="bloque-accesos" hidden>
+        <table class="tabla-gestion">
+          <thead>
+            <tr><th>Usuario</th><th>Rol</th><th>Entró</th><th>Salió</th><th>Duración</th><th>IP</th></tr>
+          </thead>
+          <tbody>
+            {% for acceso in pagina_accesos %}
+              <tr>
+                <td>{{ acceso.usuario.first_name|default:acceso.usuario.username }}</td>
+                <td>{{ acceso.usuario.perfil.get_rol_display|default:"—" }}</td>
+                <td>{{ acceso.fecha_hora|date:"d/m/Y H:i" }}</td>
+                <td>
+                  {% if acceso.fecha_hora_salida %}
+                    {{ acceso.fecha_hora_salida|date:"d/m/Y H:i" }}
+                  {% else %}
+                    <span class="subtitulo">sesión abierta</span>
+                  {% endif %}
+                </td>
+                <td>{{ acceso.duracion_legible|default:"—" }}</td>
+                <td>{{ acceso.ip|default:"—" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">Todavía no hay ingresos registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% if pagina_accesos.has_other_pages %}
+          <nav class="paginacion">
+            {% if pagina_accesos.has_previous %}
+              <a href="?pagina_accesos={{ pagina_accesos.previous_page_number }}&pagina_busquedas={{ pagina_busquedas.number }}&pagina_auditoria={{ pagina_auditoria.number }}" class="boton-secundario">&larr; Anterior</a>
+            {% endif %}
+            <span>Página {{ pagina_accesos.number }} de {{ pagina_accesos.paginator.num_pages }}</span>
+            {% if pagina_accesos.has_next %}
+              <a href="?pagina_accesos={{ pagina_accesos.next_page_number }}&pagina_busquedas={{ pagina_busquedas.number }}&pagina_auditoria={{ pagina_auditoria.number }}" class="boton-secundario">Siguiente &rarr;</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Auditoría: a pedido de la cátedra, qué hace cada Gestor con sus permisos (crear/
+         editar/borrar componentes y marcas, aprobar/descartar/editar candidatos) — ver
+         RegistroAuditoria en dashboard/models.py y registrar_auditoria() en gestion.py.
+         Solo tabla (sin gráficos): es lo que pidieron, no hace falta más producción visual
+         acá que en Accesos/Búsquedas. -->
+    <div class="tarjeta-actividad tarjeta-gestion-marcas" id="auditoria">
+      <h2>Auditoría</h2>
+      <p class="subtitulo">{{ total_auditoria }} acciones de Gestores registradas en total.</p>
+
+      <!-- Filtro por usuario/acción/fecha — con más filas ya no alcanza con mirar la
+           tabla entera para encontrar algo puntual. GET simple (recarga la página, como
+           el resto de los filtros de Gestión), conserva lo elegido en los <select>/fechas. -->
+      <form method="get" class="buscador-gestion" action="#auditoria">
+        <select name="usuario_auditoria" aria-label="Usuario">
+          <option value="">Todos los usuarios</option>
+          {% for usuario in usuarios_auditoria %}
+            <option value="{{ usuario.id }}"{% if usuario.id|stringformat:"s" == filtro_usuario_auditoria %} selected{% endif %}>
+              {{ usuario.first_name|default:usuario.username }}
+            </option>
+          {% endfor %}
+        </select>
+        <select name="accion_auditoria" aria-label="Acción">
+          <option value="">Todas las acciones</option>
+          {% for valor, etiqueta in acciones_auditoria %}
+            <option value="{{ valor }}"{% if valor == filtro_accion_auditoria %} selected{% endif %}>{{ etiqueta }}</option>
+          {% endfor %}
+        </select>
+        <input type="date" name="desde_auditoria" value="{{ filtro_desde_auditoria }}" aria-label="Desde">
+        <input type="date" name="hasta_auditoria" value="{{ filtro_hasta_auditoria }}" aria-label="Hasta">
+        <button type="submit" class="boton-gestion">Filtrar</button>
+        {% if filtro_usuario_auditoria or filtro_accion_auditoria or filtro_desde_auditoria or filtro_hasta_auditoria %}
+          <a href="{% url 'dashboard:gestion_accesos' %}#auditoria" class="boton-secundario">Limpiar</a>
+        {% endif %}
+      </form>
+
+      <table class="tabla-gestion">
+        <thead>
+          <tr><th>Usuario</th><th>Acción</th><th>Qué</th><th>Descripción</th><th>Cambios</th><th>Cuándo</th></tr>
+        </thead>
+        <tbody>
+          {% for registro in pagina_auditoria %}
+            <tr>
+              <td>{{ registro.usuario.first_name|default:registro.usuario.username|default:"—" }}</td>
+              <td>{{ registro.get_accion_display }}</td>
+              <td>{{ registro.modelo }}</td>
+              <td>{{ registro.descripcion }}</td>
+              <td>{{ registro.detalle|default:"—" }}</td>
+              <td>{{ registro.fecha_hora|date:"d/m/Y H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6">
+                {% if filtro_usuario_auditoria or filtro_accion_auditoria or filtro_desde_auditoria or filtro_hasta_auditoria %}
+                  No hay acciones de Gestores que coincidan con ese filtro.
+                {% else %}
+                  Todavía no hay acciones de Gestores registradas.
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if pagina_auditoria.has_other_pages %}
+        <nav class="paginacion">
+          {% if pagina_auditoria.has_previous %}
+            <a href="?pagina_auditoria={{ pagina_auditoria.previous_page_number }}&pagina_busquedas={{ pagina_busquedas.number }}&pagina_accesos={{ pagina_accesos.number }}&usuario_auditoria={{ filtro_usuario_auditoria }}&accion_auditoria={{ filtro_accion_auditoria }}&desde_auditoria={{ filtro_desde_auditoria }}&hasta_auditoria={{ filtro_hasta_auditoria }}#auditoria" class="boton-secundario">&larr; Anterior</a>
+          {% endif %}
+          <span>Página {{ pagina_auditoria.number }} de {{ pagina_auditoria.paginator.num_pages }}</span>
+          {% if pagina_auditoria.has_next %}
+            <a href="?pagina_auditoria={{ pagina_auditoria.next_page_number }}&pagina_busquedas={{ pagina_busquedas.number }}&pagina_accesos={{ pagina_accesos.number }}&usuario_auditoria={{ filtro_usuario_auditoria }}&accion_auditoria={{ filtro_accion_auditoria }}&desde_auditoria={{ filtro_desde_auditoria }}&hasta_auditoria={{ filtro_hasta_auditoria }}#auditoria" class="boton-secundario">Siguiente &rarr;</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </div>
+
+    <!-- Scraping: un comercio = una FuenteScraping = un spider (no varios por súper) —
+         arriba el estado actual de cada uno (activo, cuándo corrió por última vez y cómo
+         le fue esa vez), abajo el historial completo de corridas. -->
+    <div class="tarjeta-actividad tarjeta-gestion-componentes" id="scraping">
+      <h2>Scraping</h2>
+      <p class="subtitulo">{{ total_ejecuciones }} corridas registradas en total.</p>
+
+      <table class="tabla-gestion">
+        <thead>
+          <tr><th>Comercio</th><th>Activo</th><th>Último scrapeo</th><th>Cómo le fue</th><th>Detalle</th></tr>
+        </thead>
+        <tbody>
+          {% for fuente in fuentes_scraping %}
+            {% with ultima=fuente.ultima_ejecucion_obj %}
+              <tr>
+                <td>{{ fuente.comercio.nombre }}</td>
+                <td>{% if fuente.activo %}Sí{% else %}No{% endif %}</td>
+                <td>{{ fuente.ultima_ejecucion|date:"d/m/Y H:i"|default:"—" }}</td>
+                <td>{% if ultima %}{{ ultima.get_estado_display }}{% else %}—{% endif %}</td>
+                <td>
+                  {% if ultima and ultima.errores_detectados %}
+                    <details class="detalle-scraping">
+                      <summary>
+                        <span class="detalle-scraping-resumen">{{ ultima.precios_creados }}/{{ ultima.productos_procesados }} actualizados, {{ ultima.errores_detectados }} con problema</span>
+                        <span class="boton-secundario detalle-scraping-boton">Ver por qué</span>
+                      </summary>
+                      <p class="detalle-scraping-nota">Son productos que ya no tienen precio ni venta en el sitio del comercio (descontinuados o sin stock) — el scraper los detecta y los saltea sin afectar al resto.</p>
+                      <ul class="detalle-scraping-mensaje">
+                        {% for linea in ultima.mensajes_legibles %}
+                          <li>{{ linea }}</li>
+                        {% endfor %}
+                      </ul>
+                    </details>
+                  {% elif ultima %}
+                    Sin errores
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            {% endwith %}
+          {% empty %}
+            <tr><td colspan="5">Todavía no hay ninguna fuente de scraping cargada.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script src="{% static 'js/resumen_accesos.js' %}" defer></script>
+  <script src="{% static 'js/resumen_busquedas.js' %}" defer></script>
+{% endblock %}

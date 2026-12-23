@@ -1,0 +1,861 @@
+/* Colores de acento sacados del logo nuevo (las 3 etiquetas de precio y el navy del
+   texto) — para el degradado de la portada se mantienen los tonos pastel de antes
+   (el usuario los prefiere así, no cambian con el logo). */
+.landing {
+  --logo-amarillo: #FFECA8;
+  --logo-coral: #DE8F82;
+  --logo-azul: #85A5CE;
+  --logo-verde: #A1C0B0;
+  --logo-naranja: #FB1E25;
+  --logo-teal: #07A751;
+  --logo-azul-oscuro: #0076FC;
+  --logo-navy: #0A0A27;
+}
+
+.landing section {
+  padding: 3.5rem 0;
+}
+
+.landing h2 {
+  color: var(--logo-navy);
+  font-size: 1.6rem;
+  text-align: center;
+  margin: 0 0 0.5rem;
+}
+
+/* 1. Portada — degradado a todo el ancho de la pantalla (rompe el max-width de .contenido
+   a propósito, ver la técnica 100vw/-50vw). La foto ocupa toda la altura del hero a la
+   derecha, sin tarjeta ni borde, y el botón flota pisando su esquina inferior. */
+.landing-hero {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  margin-top: -2rem; /* cancela el padding-top de .contenido para que pegue justo debajo del header */
+  display: flex;
+  align-items: stretch;
+  min-height: 480px;
+  /* 90deg exacto (no 100deg): un ángulo puramente horizontal hace que el color en cada
+     punto dependa SOLO de la posición horizontal, no de la altura de la caja — así el
+     degradado de .landing-ola (una caja de otra altura) calza pixel a pixel con este,
+     sin la línea de unión que se veía con 100deg. */
+  background: linear-gradient(90deg, var(--logo-verde) 0%, var(--logo-azul) 32%, var(--logo-coral) 62%, var(--logo-amarillo) 100%);
+  /* mismo truco que el degradado del login: el fondo real es más ancho que la caja y se
+     desliza despacio en loop — los colores se ven fluir en cámara lenta. 140% (no 200%
+     como el login): con 200% la ventana visible solo mostraba la mitad del degradado
+     en cualquier momento, así que el verde del extremo (0%) casi no llegaba a
+     mostrarse — con 140% entra más del degradado completo a la vez. .landing-ola de
+     abajo usa EXACTAMENTE la misma animación (mismo nombre/duración/keyframes) para
+     que no aparezca un salto de color en la unión mientras se mueve. */
+  background-size: 140% 100%;
+  animation: landing-degradado-fluye 18s ease-in-out infinite;
+  overflow: hidden;
+}
+
+@keyframes landing-degradado-fluye {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.landing-hero-texto {
+  flex: 1 1 60%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem clamp(1.5rem, 6vw, 5rem);
+}
+
+.landing-hero h1 {
+  font-size: 2.9rem;
+  line-height: 1.15;
+  color: var(--logo-navy);
+  margin: 0 0 1.25rem;
+  max-width: 650px;
+}
+
+.landing-subtitulo {
+  font-size: 1.2rem;
+  color: #3a3a3a;
+  margin: 0;
+  max-width: 480px;
+}
+
+.landing-hero-foto-wrap {
+  position: relative;
+  flex: 0 0 34%;
+  max-width: 460px;
+}
+
+.landing-hero-foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landing-hero-boton {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  display: inline-block;
+  padding: 0.85rem 1.75rem;
+  background: var(--logo-navy);
+  color: white;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 10px 25px rgba(10, 10, 39, 0.35);
+}
+
+.landing-hero-boton:hover {
+  background: var(--logo-azul-oscuro);
+}
+
+@media (max-width: 760px) {
+  .landing section.landing-hero {
+    flex-direction: column;
+    min-height: 0;
+    padding: 2rem 0 0;
+  }
+
+  .landing-hero-texto {
+    text-align: center;
+    align-items: center;
+  }
+
+  .landing-hero h1 {
+    font-size: 2.2rem;
+  }
+
+  .landing-subtitulo {
+    font-size: 1.05rem;
+  }
+
+  .landing-hero-foto-wrap {
+    flex-basis: auto;
+    max-width: none;
+    height: 260px;
+  }
+}
+
+.boton-landing {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: var(--logo-azul-oscuro);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.boton-landing:hover {
+  background: var(--logo-navy);
+}
+
+.boton-landing-outline {
+  background: white;
+  color: var(--logo-azul-oscuro);
+  border: 2px solid var(--logo-azul-oscuro);
+}
+
+.boton-landing-outline:hover {
+  background: #eaeaf7;
+}
+
+/* Ola decorativa entre el hero y las tarjetas: la MISMA foto del carrito del hero,
+   "continuando" desde antes del centro hacia la derecha (no a todo el ancho — arranca
+   en 38%, como si fuera el lienzo de la foto del hero que sigue de largo). Margen
+   inferior negativo para que la sección de abajo se monte arriba de ella — ver z-index
+   en .landing-beneficios, es lo que logra el efecto "pasa por detrás de las tarjetas". */
+.landing-ola {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  margin-top: -2px; /* pegado directo al borde del hero, solo por el redondeo de subpíxeles */
+  margin-bottom: -115px;
+  height: 220px;
+  /* mismo degradado y mismo ángulo (90deg) que .landing-hero — sigue de largo sin salto
+     de color, ver el comentario de por qué 90deg y no 100deg en .landing-hero. MISMA
+     animación también (mismo nombre, 18s) para que seguir "fluyendo" en sintonía y no
+     se note el salto de color mientras se mueve. */
+  background: linear-gradient(90deg, var(--logo-verde) 0%, var(--logo-azul) 32%, var(--logo-coral) 62%, var(--logo-amarillo) 100%);
+  background-size: 140% 100%;
+  animation: landing-degradado-fluye 18s ease-in-out infinite;
+  clip-path: url(#landing-ola-clip);
+  /* fuerza su propia capa de composición: sin esto, Chrome a veces recalcula el
+     anti-aliasing del borde del clip-path en el mismo frame en que el carrusel de al
+     lado se mueve con transform, y aparece una línea blanca de un frame en la costura. */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Igual que .landing-ola de arriba, pero solo del lado derecho (no a todo el ancho) y
+   después del carrusel — mismo degradado y misma técnica de ola hacia el sureste. */
+/* Muestra la MITAD DERECHA de un degradado del doble de ancho (background-size:200% +
+   background-position:right) — así calza exacto con la mitad derecha del degradado del
+   carrusel de arriba (que sí va de punta a punta, 0% a 100%), en vez de tener su propio
+   degradado completo metido en la mitad del espacio. El color lo pisa JS en cada cambio
+   de paso del carrusel (ver static/js/landing.js) — el de acá abajo es solo el inicial. */
+.landing-ola-carrusel {
+  position: relative;
+  /* 50vw (ancho de viewport), no 50% del contenedor — así llega hasta el borde
+     derecho REAL de la pantalla en vez de frenar en el borde del .contenido
+     (max-width 1200px). El margin-left:50% de abajo ya deja su borde izquierdo
+     justo en el centro de la pantalla (funciona en cualquier ancho porque
+     .contenido siempre queda centrado), con 50vw de ancho llega exacto al otro lado. */
+  width: 50vw;
+  margin-left: 50%;
+  margin-top: -2px;
+  margin-bottom: -60px;
+  height: 140px;
+  overflow: hidden;
+  clip-path: url(#landing-ola-clip-carrusel);
+  /* capa propia para que el borde del clip-path no parpadee en blanco cuando el
+     carrusel de arriba se mueve justo al lado (mismo motivo que en .landing-ola). */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* En vez de animar un cambio de color (interpolado o cruzado), la ola tiene su PROPIA
+   pista de 3 paneles — uno por paso, ya con su degradado fijo — que se desliza con el
+   EXACTO mismo "transform: translateX(...) + transition: transform 0.4s ease" que
+   .landing-carrusel-pista, disparado en el mismo tick de JS (ver irA() en landing.js).
+   Importante: cada panel mide 100vw (el ancho COMPLETO de pantalla, igual que cada
+   paso de la tarjeta de arriba), no 50vw — si fuera la mitad, recorrería la mitad de
+   píxeles en el mismo tiempo y se vería más lenta aunque el porcentaje de avance fuera
+   idéntico (eso era lo que pasaba antes). La pista arranca en left:-50vw para que su
+   coordenada 0 caiga en el borde IZQUIERDO de la pantalla (igual que la tarjeta), y
+   esta ventana (More arriba, 50vw de ancho + overflow:hidden) solo deja ver su mitad
+   derecha — así el borde de color se mueve a la misma velocidad en píxeles que arriba. */
+.landing-ola-carrusel-pista {
+  position: absolute;
+  top: 0;
+  left: -50vw;
+  display: flex;
+  width: 300vw;
+  height: 100%;
+  transition: transform 0.4s ease;
+}
+
+.landing-ola-carrusel-panel {
+  flex: 0 0 100vw;
+  height: 100%;
+}
+
+.landing-ola-carrusel-panel:nth-child(1) { background: linear-gradient(90deg, var(--logo-amarillo) 0%, var(--logo-coral) 100%); }
+.landing-ola-carrusel-panel:nth-child(2) { background: linear-gradient(90deg, var(--logo-coral) 0%, var(--logo-azul) 100%); }
+.landing-ola-carrusel-panel:nth-child(3) { background: linear-gradient(90deg, var(--logo-azul) 0%, var(--logo-verde) 100%); }
+
+/* Espejada de la de arriba (.landing-ola-carrusel): va ANTES del carrusel, del lado
+   IZQUIERDO (left:50%;margin-left:-50vw: mismo truco de siempre para llegar justo al
+   borde de pantalla, acá el izquierdo en vez del derecho). Se pega por ABAJO a la
+   tarjeta (margin-bottom negativo, no margin-top) porque esta ola queda encima del
+   carrusel, no debajo. */
+.landing-ola-carrusel-arriba {
+  position: relative;
+  left: 50%;
+  width: 50vw;
+  margin-left: -50vw;
+  margin-top: -2px;
+  margin-bottom: -2px;
+  height: 140px;
+  overflow: hidden;
+  clip-path: url(#landing-ola-clip-carrusel-arriba);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Misma pista de 3 paneles que la de abajo, pero sin el left:-50vw — esta ventana YA
+   arranca en el borde izquierdo de la pantalla (x=0), así que la pista no necesita
+   correrse para que sus coordenadas coincidan con las de la tarjeta de arriba. */
+.landing-ola-carrusel-arriba-pista {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 300vw;
+  height: 100%;
+  transition: transform 0.4s ease;
+}
+
+.landing-ola-carrusel-arriba-panel {
+  flex: 0 0 100vw;
+  height: 100%;
+}
+
+.landing-ola-carrusel-arriba-panel:nth-child(1) { background: linear-gradient(90deg, var(--logo-amarillo) 0%, var(--logo-coral) 100%); }
+.landing-ola-carrusel-arriba-panel:nth-child(2) { background: linear-gradient(90deg, var(--logo-coral) 0%, var(--logo-azul) 100%); }
+.landing-ola-carrusel-arriba-panel:nth-child(3) { background: linear-gradient(90deg, var(--logo-azul) 0%, var(--logo-verde) 100%); }
+
+/* 2. Beneficios — mismos 3 colores que las barritas del carrito del logo */
+.landing-beneficios {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.landing-beneficio {
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-top: 6px solid var(--color-acento);
+  border-radius: 14px;
+  padding: 2.5rem 2rem;
+}
+
+.landing-beneficio:nth-child(1) { --color-acento: var(--logo-naranja); }
+.landing-beneficio:nth-child(2) { --color-acento: var(--logo-teal); }
+.landing-beneficio:nth-child(3) { --color-acento: var(--logo-azul-oscuro); }
+
+.landing-beneficio h3 {
+  color: var(--color-acento);
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+.landing-beneficio p {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: #555;
+}
+
+/* 3. Filtros */
+.landing-filtros {
+  text-align: center;
+  /* blanco con sombra, como la tarjeta de "Relevamos precios reales..." (.landing-confianza-tarjeta) — antes era crema, desentonaba con esa. */
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(10, 10, 39, 0.1);
+}
+
+.landing section.landing-filtros {
+  /* achica el padding genérico (3.5rem) de arriba — la tarjeta queda más baja y el
+     título casi pegado al borde superior en vez de flotando en el medio. */
+  padding-top: 1.25rem;
+}
+
+/* Título corrido a la izquierda (el resto de la sección — el gráfico de barras — sigue
+   centrado, ver .landing-filtros-grafico) con un ícono de embudo/filtro al lado. */
+.landing-filtros-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: flex-start;
+  text-align: left;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.landing-filtros-titulo h2 {
+  margin: 0;
+  text-align: left;
+}
+
+.landing-filtros-icono {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  color: var(--logo-naranja);
+}
+
+/* Gráfico de barras tipo ecualizador: las 4 barras (Marca, País, Rubro, Moneda) van
+   creciendo una por vez, en cadena, en loop — no las 4 juntas. Cada barra tiene el MISMO
+   keyframe (sube rápido, baja rápido, se queda abajo el resto del ciclo de 4s) pero con
+   un animation-delay distinto (0s, 1s, 2s, 3s), así en cualquier momento dado solo una
+   está arriba mientras las otras 3 esperan abajo. */
+.landing-filtros-grafico {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin: 2rem auto 0;
+  /* línea de base, como el eje de un gráfico de barras real */
+  border-bottom: 3px solid var(--logo-navy);
+}
+
+.landing-filtro-barra-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100px;
+}
+
+/* Alturas de reposo (a las que suben y se quedan) en escalerita, de menor a mayor —
+   izquierda a derecha, en el mismo orden que la demora de cada una, así la que menos
+   tarda en subir es también la más baja y así sucesivamente. */
+.landing-filtro-barra-wrap:nth-child(1) { --color-barra: var(--logo-naranja); --demora: 0ms; --alto-final: 90px; }
+.landing-filtro-barra-wrap:nth-child(2) { --color-barra: var(--logo-azul-oscuro); --demora: 250ms; --alto-final: 125px; }
+.landing-filtro-barra-wrap:nth-child(3) { --color-barra: var(--logo-amarillo); --demora: 500ms; --alto-final: 160px; }
+.landing-filtro-barra-wrap:nth-child(4) { --color-barra: var(--logo-teal); --demora: 750ms; --alto-final: 195px; }
+.landing-filtro-barra-wrap:nth-child(5) { --color-barra: var(--logo-coral); --demora: 1000ms; --alto-final: 230px; }
+
+/* La barra amarilla es pastel/clara — el texto blanco de las demás no se lee bien ahí. */
+.landing-filtro-barra-wrap:nth-child(3) .landing-filtro-barra-texto { color: var(--logo-navy); }
+
+.landing-filtro-barra-pista {
+  height: 230px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end; /* la barra crece desde abajo */
+}
+
+/* La etiqueta vive ADENTRO de la barra, siempre grande y legible. Suben una por una (con
+   transition-delay escalonado, ver .landing-barra-subida) la primera vez que la sección
+   entra en pantalla, y se QUEDAN arriba — ya no bajan ni se repiten en loop (ver
+   static/js/landing.js, que agrega esa clase una sola vez). */
+.landing-filtro-barra {
+  width: 100%;
+  height: 10px;
+  border-radius: 8px 8px 0 0;
+  background: var(--color-barra);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.5rem;
+  transition: height 0.7s ease-out;
+  transition-delay: var(--demora);
+}
+
+.landing-filtro-barra.landing-barra-subida {
+  height: var(--alto-final);
+}
+
+.landing-filtro-barra-texto {
+  color: white;
+  font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+/* 4. Cómo funciona — carrusel de 3 pasos (un paso a la vez, con flechas y puntitos;
+   ver static/js/landing.js para el control de avance/auto-play). */
+.landing section.landing-pasos {
+  /* sin esto, el padding-bottom genérico (3.5rem) deja un hueco entre la tarjeta del
+     carrusel y .landing-ola-carrusel de abajo — mismo caso que tuvimos con el hero. */
+  padding-bottom: 0;
+  /* mismo motivo del lado de arriba, para .landing-ola-carrusel-arriba. */
+  padding-top: 0;
+}
+
+.landing-carrusel {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  /* antes 2.5rem (separaba del título "Cómo funciona" que ya no está) — ahora tiene que
+     quedar pegado a .landing-ola-carrusel-arriba, sin hueco. */
+  margin-top: 0;
+  overflow: hidden;
+}
+
+.landing-carrusel-pista {
+  display: flex;
+  transition: transform 0.4s ease;
+  /* capa de composición propia durante el slide, para que no fuerce un repintado del
+     borde del clip-path de .landing-ola-carrusel justo al lado (ver comentario ahí). */
+  will-change: transform;
+}
+
+.landing-carrusel-item {
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  /* antes "center" (el círculo + el texto se centraban juntos como bloque) — ahora el
+     círculo ya no vive acá adentro (quedó fijo, ver .landing-paso-numero), así que se
+     reserva el mismo espacio arriba con padding-top en vez de centrar el conjunto. */
+  justify-content: flex-start;
+  padding-top: 6.25rem;
+  min-height: 280px;
+  padding-left: 5rem;
+  padding-right: 5rem;
+  padding-bottom: 3rem;
+  background: var(--fondo-paso);
+}
+
+/* Cada paso usa una porción distinta del mismo degradado pastel de la portada —
+   queda cohesivo con el resto de la landing en vez de ser un color aparte. */
+/* 90deg (no 135deg): ángulo puramente horizontal, para que calce pixel a pixel con
+   .landing-ola-carrusel de abajo — mismo motivo que el 90deg del hero. */
+.landing-carrusel-item:nth-child(1) { --fondo-paso: linear-gradient(90deg, var(--logo-amarillo) 0%, var(--logo-coral) 100%); }
+.landing-carrusel-item:nth-child(2) { --fondo-paso: linear-gradient(90deg, var(--logo-coral) 0%, var(--logo-azul) 100%); }
+.landing-carrusel-item:nth-child(3) { --fondo-paso: linear-gradient(90deg, var(--logo-azul) 0%, var(--logo-verde) 100%); }
+
+/* Fijo: no vive adentro de .landing-carrusel-pista (lo que se desliza), sino como hermano
+   suyo dentro de .landing-carrusel (position:relative) — por eso nunca se mueve con el
+   slide. El color de cada paso se lo pone JS por inline style (ver landing.js), ya no hay
+   un ":nth-child" de CSS para esto porque ya no está adentro de cada item. */
+.landing-paso-numero {
+  position: absolute;
+  top: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: white;
+  font-weight: 800;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(10, 10, 39, 0.15);
+}
+
+.landing-carrusel-item h3 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  max-width: 480px;
+  color: var(--logo-navy);
+}
+
+.landing-carrusel-flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(4px);
+  border: none;
+  border-radius: 999px;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--logo-navy);
+  box-shadow: 0 4px 12px rgba(10, 10, 39, 0.1);
+}
+
+.landing-carrusel-flecha:hover {
+  background: rgba(10, 10, 39, 0.6);
+  color: white;
+}
+
+.landing-carrusel-flecha-prev { left: 1.25rem; }
+.landing-carrusel-flecha-next { right: 1.25rem; }
+
+/* Flotan ENCIMA de la tarjeta de degradado (como las flechas), ya no empujan hacia
+   abajo en el flujo normal — así la tarjeta termina justo donde termina el texto/número
+   y la ola de abajo puede pegarse directo a ese borde, sin el hueco que dejaba el
+   margin-top que tenía esto antes. */
+.landing-carrusel-puntos {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  z-index: 2;
+}
+
+.landing-carrusel-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-borde);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.2s, background 0.2s;
+  /* reborde blanco: sin esto el puntito gris queda poco visible arriba del degradado
+     de color (antes flotaba sobre fondo crema liso, ahí sí se veía bien solo). */
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.landing-carrusel-punto.activo {
+  width: 24px;
+  border-radius: 999px;
+  background: var(--logo-navy);
+}
+
+/* 5. Confianza */
+.landing-confianza {
+  position: relative;
+  z-index: 1; /* por encima de .landing-ola-carrusel, que se mete un poco por arriba */
+  text-align: center;
+}
+
+/* Tarjeta blanca para el título + bajada (antes sueltos en la sección, sin fondo
+   propio) — diseño más grande, con sombra, como las demás tarjetas del sitio. */
+.landing-confianza-tarjeta {
+  max-width: 640px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 20px;
+  padding: 3rem 3rem 2.25rem;
+  box-shadow: 0 12px 30px rgba(10, 10, 39, 0.1);
+}
+
+.landing-confianza-tarjeta h2 {
+  font-size: 1.7rem;
+  font-weight: 500;
+  color: #555;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* Los 3 "conectores" que bajan desde el borde inferior de la tarjeta hasta la altura de
+   los números de abajo — mismos colores que esos números (rojo/verde/azul), para que se
+   lea como que la tarjeta señala directo a cada uno. Comparten el mismo ancho máximo y
+   la misma grilla de 3 columnas que .landing-stats de acá abajo, así cada conector queda
+   centrado justo arriba de SU número sin importar que "productos"/"comercios"/"países"
+   tengan anchos de texto distintos. */
+.landing-confianza-conectores {
+  max-width: 640px;
+  margin: -2px auto 0; /* -2px: pegado al borde de la tarjeta, sin línea divisoria */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.landing-confianza-conector {
+  justify-self: center;
+  width: 10px;
+  height: 64px;
+  border-radius: 0 0 5px 5px;
+}
+
+.landing-confianza-conector:nth-child(1) { background: var(--logo-naranja); }
+.landing-confianza-conector:nth-child(2) { background: var(--logo-teal); }
+.landing-confianza-conector:nth-child(3) { background: var(--logo-azul-oscuro); }
+
+/* Los números siguen siendo un bloque aparte (no adentro de la tarjeta) — misma grilla
+   de 3 columnas que los conectores de arriba, para que cada número quede justo debajo de
+   su conector del color que le corresponde. */
+.landing-stats {
+  max-width: 640px;
+  margin: 0.5rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.landing-stat {
+  justify-self: center;
+}
+
+/* Logos reales de los comercios que scrapeamos — refuerza "de dónde salen estos precios"
+   con pruebas concretas, no solo el número. A color (no grises): el resto de la landing
+   ya es bien colorido, un gris apagado desentonaba y además disimula el fondo de color
+   sólido que trae cada logo (son JPG, no PNG transparente). Fondo tipo "cinta/banner" con
+   el mismo degradado de la portada, con las puntas recortadas — igual que el bosquejo
+   que pasó el usuario. */
+/* Palito verde entre los números y la cinta — mismo color que el stat "comercios".
+   Ocupa parte del hueco que antes era todo margen vacío (ver margin-top más chico en
+   .landing-logos-wrap, de acá abajo, compensado para que el hueco total no cambie). */
+.landing-confianza-conector-comercios {
+  width: 10px;
+  height: 100px;
+  margin: 0 auto;
+  background: var(--logo-teal);
+  border-radius: 0 0 5px 5px;
+}
+
+.landing-logos-wrap {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  /* antes 9rem (todo vacío) — ahora una parte de ese hueco la ocupa el palito verde de
+     arriba (100px), así que acá alcanza con menos para que el carrito siga entrando
+     completo sin tocar los números. */
+  margin-top: 3.25rem;
+}
+
+/* "Enrollada": arranca sin nada visible, recortada desde el centro hacia los dos lados
+   (como un rollo que se abre desde el medio), y se desenrolla hacia izquierda y derecha
+   a la vez — ver landing.js, que agrega la clase de abajo la primera vez que esto entra
+   en pantalla. Va en un wrapper APARTE (no en .landing-logos-wrap): el carrito es hermano
+   de este div y sube con translateY por ENCIMA de su borde — si el clip-path estuviera acá
+   en el wrap, el carrito (que queda fuera del borde de la caja) se recortaba también y no
+   se veía más. El carrito recién "arranca" (le ponen el src del GIF) cuando esta
+   transición termina, no antes — eso lo controla JS con un transitionend acá. */
+.landing-logos-revela {
+  clip-path: inset(0 50% 0 50%);
+  transition: clip-path 1.2s ease;
+}
+
+.landing-logos-revela.landing-logos-desenrollada {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Las dos "barras rollo" que viajan desde el centro hasta cada borde EN SINTONÍA con el
+   recorte de arriba (mismos 1.2s/ease) — simulan el canto de un pergamino que se va
+   abriendo. Grosor grande (120px), blanco/papel (el reverso de un rollo real, no el
+   frente impreso) con sombreado oscuro-claro-oscuro para la curva del cilindro. Se van
+   ADELGAZANDO a medida que viajan (como un rollo de papel que se va quedando con menos
+   papel enrollado) hasta angostarse del todo y desvanecerse justo al llegar al borde.
+   Usan el selector de hermanos (~) para reaccionar a la MISMA clase que JS agrega en
+   .landing-logos-revela (que está antes en el HTML), sin tocar el JS. */
+.landing-logos-rollo {
+  position: absolute;
+  /* sobresale un poco arriba de la cinta (como un tubo parado sobre ella) — ahí es donde
+     va la "tapa" elíptica de abajo, la seña más clara de que esto es un cilindro. */
+  top: -20px;
+  height: calc(100% + 20px);
+  width: 120px;
+  border-radius: 60px 60px 6px 6px;
+  z-index: 3;
+  pointer-events: none;
+  /* mucho más suave todavía: casi sin sombra, degradado apenas insinuado. */
+  background: linear-gradient(90deg, rgba(10, 10, 39, 0.04) 0%, #fefdfb 28%, #ffffff 50%, #fefdfb 72%, rgba(10, 10, 39, 0.04) 100%);
+  box-shadow: 0 3px 10px rgba(10, 10, 39, 0.08);
+  transition: left 1.2s ease, width 1.2s ease, opacity 0.3s ease 0.9s;
+}
+
+/* La "tapa": una elipse con anillos concéntricos (tonos blanco/papel, muy suaves), como
+   si se viera la punta de un rollo de papel desde un poco arriba — ancho:100% para que
+   se angoste junto con la barra de abajo (no hace falta animarla aparte). */
+.landing-logos-rollo::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    #ffffff 0%,
+    #ffffff 20%,
+    rgba(10, 10, 39, 0.035) 24%,
+    #fefdfb 38%,
+    rgba(10, 10, 39, 0.03) 48%,
+    #fdfbf7 58%,
+    rgba(10, 10, 39, 0.025) 66%,
+    transparent 78%
+  );
+  box-shadow: inset 0 0 0 1px rgba(10, 10, 39, 0.05);
+}
+
+.landing-logos-rollo-izq,
+.landing-logos-rollo-der {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.landing-logos-revela.landing-logos-desenrollada ~ .landing-logos-rollo-izq {
+  left: 0%;
+  width: 14px;
+  opacity: 0;
+}
+
+.landing-logos-revela.landing-logos-desenrollada ~ .landing-logos-rollo-der {
+  width: 14px;
+  left: 100%;
+  opacity: 0;
+}
+
+.landing-logos-comercios {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem 2.5rem;
+  /* más grueso que antes (vertical 2.5rem -> 3.5rem) */
+  padding: 3.5rem 6rem;
+  background: linear-gradient(100deg, var(--logo-amarillo) 0%, var(--logo-coral) 32%, var(--logo-azul) 62%, var(--logo-verde) 100%);
+  /* corte hacia ADENTRO en el medio de cada lado (no hacia afuera) — las puntas de la
+     cinta quedan en las esquinas, no en el centro. */
+  clip-path: polygon(0% 0%, 100% 0%, 97% 50%, 100% 100%, 0% 100%, 3% 50%);
+}
+
+.landing-logos-comercios img {
+  height: 56px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(10, 10, 39, 0.15);
+  transition: transform 0.2s;
+}
+
+.landing-logos-comercios img:hover {
+  transform: scale(1.08);
+}
+
+/* Va ARRIBA de la cinta de colores (no a caballo del borde ni sobre las marcas), centrado.
+   SIN animación de CSS a propósito: el GIF ya trae su propio recorrido completo adentro
+   (entra, camina, sale, 130 cuadros) con su propio reloj interno. Sumarle un traslado de
+   CSS con OTRO reloj aparte (otros tantos segundos) se ve bien la primera vez, cuando
+   casualmente arrancan sincronizados, pero se van desincronizando vuelta tras vuelta y
+   terminan pareciendo "empieza en cualquier parte" — confirmado por el usuario viéndolo en
+   vivo. Dejar que el GIF sea la única animación evita ese desfasaje para siempre. */
+.landing-carrito-deslizante {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* más grande que el original (antes 130px, height más abajo). La posición vertical
+     vuelve a quedar arriba de la cinta (no metido adentro) — lo que se bajó fue la
+     cinta entera (.landing-logos-wrap, más arriba), no el carrito. */
+  transform: translateY(-90%);
+  z-index: 2;
+  height: 170px;
+  width: auto;
+  max-width: none;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+  /* arranca invisible — landing.js le pone el src (recién ahí "arranca" el GIF, con su
+     reloj interno desde cero) y esta clase, cuando la cinta termina de desenrollarse. */
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.landing-carrito-deslizante.landing-carrito-visible {
+  opacity: 1;
+}
+
+.landing-stat strong {
+  display: block;
+  font-size: 4.5rem;
+  line-height: 1.1;
+  color: var(--color-stat);
+}
+
+.landing-stat:nth-child(1) { --color-stat: var(--logo-naranja); }
+.landing-stat:nth-child(2) { --color-stat: var(--logo-teal); }
+.landing-stat:nth-child(3) { --color-stat: var(--logo-azul-oscuro); }
+
+.landing-stat span {
+  color: #777;
+  font-size: 1.15rem;
+}
+
+/* Esta regla sola gana por especificidad a ".landing-stat span" de arriba — sin esto, el
+   número (que también es un <span>, anidado en <strong>) heredaba el 0.9rem pensado
+   para la etiqueta ("productos"/"comercios"/"países"), no el tamaño grande del <strong>. */
+.landing-stat strong .landing-stat-numero {
+  color: inherit;
+  font-size: inherit;
+}
+
+/* 6. Cierre */
+.landing-cierre {
+  text-align: center;
+}
+
+.landing-cierre h2 {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 800px) {
+  .landing-beneficios {
+    grid-template-columns: 1fr;
+  }
+}

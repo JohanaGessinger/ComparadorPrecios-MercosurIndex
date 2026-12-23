@@ -1,0 +1,2873 @@
+/* Colores sacados directamente del logo nuevo (static/img/logo.png): azul, verde y
+   rojo de las 3 etiquetas de precio, amarillo de la flecha, navy del texto "Index
+   Mercosur" y azul oscuro del contorno del carrito. Los "-hover"/"-oscuro"/"-pastel"
+   son esos mismos colores oscurecidos o aclarados, no inventados aparte. */
+:root {
+  --color-fondo: #f7f7f5;
+  --color-texto: #0A0A27;
+  --color-primario: #0076FC;
+  --color-primario-hover: #003078;
+  --color-borde: #dcdcd6;
+  --color-precio-bajo: #07A751;
+  --color-precio-alto: #FB1E25;
+  --color-rojo-oscuro: #AF1519;
+  --color-dorado: #FEBD0B;
+  --color-dorado-oscuro: #8B6706;
+  --color-teal: #003078;
+  --color-navy: #0A0A27;
+  --color-azul-pastel: #8CC1FD;
+  --color-verde-pastel: #8FD7B0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  /* footer "pegado" abajo: cuando el contenido es corto (ej. el comparador sin
+     filtros elegidos todavía), antes el footer quedaba a mitad de pantalla en vez de
+     al fondo — con esto el <main> crece (flex:1, ver .contenido) para ocupar el
+     espacio sobrante y empujarlo siempre al borde inferior. */
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+/* Solo el comparador (dashboard/index.html, vía {% block body_class %}) — fondo
+   degradado con los mismos tonos pasteles del logo que se usan en toda la landing,
+   con la misma animación lenta de "fluir" (mismo truco: fondo más ancho que la
+   pantalla, se desliza despacio en loop). */
+.comparador-body {
+  /* versión más clarita de los mismos 4 colores (mezclados ~50% con blanco) */
+  background: linear-gradient(90deg, #D0E0D8 0%, #C2D2E7 32%, #EFC7C1 62%, #FFF6D4 100%);
+  background-size: 140% 100%;
+  animation: comparador-degradado-fluye 18s ease-in-out infinite;
+}
+
+@keyframes comparador-degradado-fluye {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Mismo degradado que el banner del Dashboard (FFECA8/DE8F82/85A5CE/A1C0B0) pero
+   clarito, cubriendo TODA la página — no solo el banner de arriba. Las 3 secciones
+   (evolución, carrito, panel-promedio) quedan en blanco encima (.dashboard-tarjeta),
+   así se distinguen del fondo en vez de perderse en un blanco parejo. */
+.dashboard-body {
+  background: linear-gradient(90deg, #FFF6D4 0%, #EFC7C1 32%, #C2D2E7 62%, #D0E0D8 100%);
+  background-size: 140% 100%;
+  animation: comparador-degradado-fluye 18s ease-in-out infinite;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.15rem 2rem;
+  background: white;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.marca {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--color-primario);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+
+.logo-navbar {
+  height: 100px;
+  width: auto;
+  display: block;
+}
+
+.form-inline {
+  display: inline;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--color-primario);
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  font: inherit;
+}
+
+.contenido {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem;
+  /* crece para ocupar el espacio sobrante y empujar el footer al fondo (ver body). */
+  flex: 1;
+}
+
+.subtitulo {
+  color: #555;
+}
+
+.tabla-comparador {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+}
+
+.tabla-comparador th,
+.tabla-comparador td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.precio-bajo {
+  color: var(--color-precio-bajo);
+  font-weight: 600;
+}
+
+.precio-alto {
+  color: var(--color-precio-alto);
+  font-weight: 600;
+}
+
+.comercio {
+  color: #777;
+  font-weight: 400;
+  font-size: 0.85em;
+}
+
+.volver {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--color-primario);
+  text-decoration: none;
+}
+
+/* Tarjeta para el gráfico de evolución de precio en la página de un producto —
+   antes el canvas iba suelto, sin fondo ni borde propio. */
+.tarjeta-grafico-producto {
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.tarjeta-grafico-producto .subtitulo {
+  margin-top: 0;
+}
+
+/* Alto fijo generoso para el gráfico de evolución de precio (antes el 2:1 por defecto de
+   Chart.js lo dejaba bajo y chico) — maintainAspectRatio:false en grafico.js hace que el
+   canvas use este alto en vez de calcularlo solo del ancho. */
+.grafico-producto-wrap {
+  position: relative;
+  height: 40vh;
+  min-height: 320px;
+  max-height: 440px;
+}
+
+.footer {
+  position: relative;
+  font-size: 0.85rem;
+  /* el footer es compartido por TODAS las páginas (no solo la landing), así que no tiene
+     acceso a las variables --logo-* (esas están definidas adentro de .landing nomás) —
+     los mismos tonos pasteles van directo en hex acá. */
+  overflow: hidden;
+}
+
+/* El recorte de .footer-ola deja transparente la parte de ARRIBA de su curva (no solo
+   la de abajo) — como .footer no tenía fondo propio, ahí se colaba el degradé de la
+   página en vez del verde de "promedio". Fondo sólido verde acá para que ese huequito
+   también quede verde. */
+.dashboard-body .footer {
+  background: #D0E0D8;
+}
+
+.footer-ola {
+  width: 100%;
+  /* más finita todavía (antes 28px) */
+  height: 18px;
+  background: linear-gradient(90deg, #FFECA8 0%, #DE8F82 33%, #85A5CE 66%, #A1C0B0 100%);
+  clip-path: url(#footer-ola-clip);
+}
+
+/* En el Dashboard, esta franja finita quedaba como el último pedacito de arcoíris —
+   justo encima de la tarjeta verde de "promedio" — en vez de verde como el resto. */
+.dashboard-body .footer-ola {
+  background: #D0E0D8;
+}
+
+/* La franja de abajo: MISMO degradado que la ola de arriba (pegada sin salto, margin-top
+   -2px) — antes esto era blanco liso, ahora todo el footer queda "de esos colores". */
+.footer-franja {
+  background: linear-gradient(90deg, #FFECA8 0%, #DE8F82 33%, #85A5CE 66%, #A1C0B0 100%);
+  margin-top: -2px;
+}
+
+/* Logo+redes agrupados de un lado, el texto del otro (antes el logo quedaba solo en una
+   punta y las redes en la otra, muy separados entre sí). */
+.footer-contenido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  /* menos padding del lado izquierdo (antes 2rem) para que el grupo logo+redes quede
+     más corrido hacia el borde — y todavía menos padding arriba/abajo (antes
+     0.85rem/1.1rem) para que el footer sea más fino. */
+  padding: 0.4rem 2rem 0.6rem 0.75rem;
+}
+
+.footer-marca {
+  display: flex;
+  align-items: center;
+  /* separación entre el logo y las redes — no pegados, pero tampoco en puntas opuestas. */
+  gap: 2rem;
+  flex-shrink: 0;
+}
+
+.footer-contenido p {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+  /* más abajo que el logo, no centrado con él (antes quedaba a la misma altura). */
+  align-self: flex-end;
+  text-align: center;
+  /* navy (no el gris de antes) — sobre el degradado pastel el gris quedaba lavado. */
+  color: var(--color-texto);
+}
+
+.footer-logo {
+  /* más grande otra vez (antes 64px), aunque el resto del footer siga fino */
+  height: 88px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.footer-redes {
+  display: flex;
+  gap: 0.9rem;
+  flex-shrink: 0;
+}
+
+.footer-red {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 999px;
+  background: var(--color-teal);
+  color: white;
+  box-shadow: 0 2px 8px rgba(10, 10, 39, 0.2);
+  transition: background 0.15s;
+}
+
+.footer-red:hover {
+  background: var(--color-primario);
+}
+
+.footer-red svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.form-login p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 320px;
+}
+
+.form-login button {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-primario);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.form-login button:hover {
+  background: var(--color-primario-hover);
+}
+
+/* Comparador con filtros */
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+  margin: 1.5rem 0 1rem;
+  padding: 1rem;
+  background: #f5f6fb;
+  border: 1px solid var(--color-borde);
+  border-top: 4px solid var(--color-primario);
+  border-radius: 6px;
+}
+
+/* Filtros de "Evolución" en 2 columnas fijas (no auto-fit): son 7 campos y la columna es
+   angosta (ahí al lado conviven gráfico Y productos) — en una sola columna, apilados,
+   eran los que más alto pedían y forzaban el scroll interno de toda la diapositiva. En
+   2 columnas entran en 4 filas en vez de 7, bastante más compacto. */
+/* (Evolución hoy tiene solo 2 filtros, en una fila: el buscador más ancho que la
+   moneda.) */
+#evo-filtros {
+  grid-template-columns: 2fr 1fr;
+  gap: 0.6rem 0.75rem;
+}
+
+/* "Buscar por nombre", primer campo, ocupa las 2 columnas enteras en vez de una. */
+.campo-ancho-completo {
+  grid-column: 1 / -1;
+}
+
+/* Sin esto, un <select>/<input> no se achica por debajo de su ancho "natural" (el que
+   pide su contenido) — con 2 columnas angostas eso hacía que la grilla entera se
+   desbordara del borde de la tarjeta en vez de respetar su ancho. */
+#evo-filtros label {
+  min-width: 0;
+}
+
+#evo-filtros select,
+#evo-filtros input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: #555;
+  position: relative;
+}
+
+.filtros select,
+.filtros input[type="text"],
+.filtros input[type="search"] {
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--color-borde);
+  border-bottom: 3px solid var(--color-borde);
+  border-radius: 4px;
+  font: inherit;
+  color: var(--color-texto);
+  background: white;
+}
+
+/* Un color distinto de la paleta del logo por campo, para que la caja de filtros no sea
+   todo de un solo color. */
+.filtros label:nth-of-type(1) select { border-bottom-color: var(--color-primario); }
+.filtros label:nth-of-type(2) select { border-bottom-color: var(--color-precio-alto); }
+.filtros label:nth-of-type(3) select { border-bottom-color: var(--color-teal); }
+.filtros label:nth-of-type(4) select { border-bottom-color: var(--color-dorado-oscuro); }
+.filtros label:nth-of-type(5) input[type="text"] { border-bottom-color: var(--color-azul-pastel); }
+.filtros label:nth-of-type(6) input[type="search"] { border-bottom-color: var(--color-verde-pastel); }
+.filtros label:nth-of-type(7) select { border-bottom-color: var(--color-primario); }
+.filtros label:nth-of-type(8) select { border-bottom-color: var(--color-precio-alto); }
+.filtros label:nth-of-type(9) select { border-bottom-color: var(--color-teal); }
+.filtros label:nth-of-type(10) select { border-bottom-color: var(--color-dorado-oscuro); }
+
+/* En el comparador "Buscar por nombre" salió de la caja y "Comparar por" se sacó: Moneda,
+   Ordenar por y Dirección quedaron dos lugares antes — se les mantiene el color que tenían. */
+#filtros label:nth-of-type(6) select { border-bottom-color: var(--color-precio-alto); }
+#filtros label:nth-of-type(7) select { border-bottom-color: var(--color-teal); }
+#filtros label:nth-of-type(8) select { border-bottom-color: var(--color-dorado-oscuro); }
+
+/* Buscador principal del comparador: barra rectangular grande arriba de los filtros,
+   con el botón "Ver ofertas" a la derecha. */
+.buscador-principal {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+}
+
+.buscador-principal-campo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1rem;
+  min-height: 52px;
+  background: white;
+  border: 2px solid var(--color-primario);
+  border-radius: 4px;
+  color: var(--color-primario);
+}
+
+.buscador-principal-campo:focus-within {
+  box-shadow: 0 0 0 3px var(--color-azul-pastel);
+}
+
+.buscador-principal-campo input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 1.15rem;
+  color: var(--color-texto);
+}
+
+.boton-ofertas {
+  min-height: 52px;
+  padding: 0 1.4rem;
+  background: white;
+  color: var(--color-precio-bajo);
+  border: 2px solid var(--color-precio-bajo);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.boton-ofertas:hover {
+  background: #eaf7f0;
+}
+
+/* Verde, igual que la etiqueta "Oferta" de las tarjetas. */
+.boton-ofertas[aria-pressed="true"] {
+  background: var(--color-precio-bajo);
+  color: white;
+}
+
+.boton-ofertas[aria-pressed="true"]:hover {
+  background: #05803e;
+  border-color: #05803e;
+}
+
+@media (max-width: 560px) {
+  .buscador-principal {
+    flex-direction: column;
+  }
+}
+
+/* Resultados ("123 resultados · cotización...") y, al lado, los filtros activos como
+   chips para sacarlos de a uno sin tener que abrir la caja de filtros de nuevo. */
+.resultados-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.chips-filtros {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  padding: 0.15rem 0.3rem 0.15rem 0.8rem;
+  font-size: 0.85rem;
+  color: var(--color-texto);
+}
+
+.chip strong {
+  font-weight: 600;
+}
+
+.chip button {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-texto);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chip button:hover {
+  background: var(--color-azul-pastel);
+}
+
+/* Texto solo para lectores de pantalla (la barra de búsqueda no muestra etiqueta visible). */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- Carrito lateral del comparador (static/js/carrito_comparador.js) ----
+   La página del comparador se ensancha (antes 1200px como todas) para usar el espacio
+   que sobraba a los costados: resultados a la izquierda, carrito fijo a la derecha. */
+.comparador-body .contenido {
+  max-width: 1720px;
+}
+
+/* gap grande: el carrito va bien separado de los filtros/resultados, sobre la derecha. */
+.comparador-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+.carrito-lateral {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1rem;
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-top: 4px solid var(--color-precio-bajo);
+  border-radius: 6px;
+}
+
+.carrito-lateral-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.carrito-lateral-encabezado h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.carrito-cerrar {
+  display: none;
+  padding: 0 0.4rem;
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #666;
+  cursor: pointer;
+}
+
+.carrito-vacio {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  color: #666;
+  font-size: 1.05rem;
+}
+
+/* Mismo "+" redondo que el de cada tarjeta (.boton-agregar-carrito), pero de adorno. */
+.carrito-vacio-mas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: white;
+  color: var(--color-primario);
+  border: 2px solid var(--color-primario);
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* Cada súper en su propio recuadro, con una franja de color a la izquierda que cambia
+   de súper en súper (se repiten los colores del logo), para separarlos bien. */
+.carrito-grupo {
+  --color-grupo: var(--color-primario);
+  margin-top: 1rem;
+  padding: 0.6rem 0.7rem;
+  background: #fafbfd;
+  border: 1px solid var(--color-borde);
+  border-left: 5px solid var(--color-grupo);
+  border-radius: 6px;
+}
+
+.carrito-grupo:nth-of-type(4n + 2) { --color-grupo: var(--color-precio-bajo); }
+.carrito-grupo:nth-of-type(4n + 3) { --color-grupo: var(--color-dorado-oscuro); }
+.carrito-grupo:nth-of-type(4n + 4) { --color-grupo: var(--color-precio-alto); }
+
+.carrito-grupo-titulo {
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--color-grupo);
+  font-size: 1.05rem;
+  color: var(--color-grupo);
+}
+
+.carrito-item {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+}
+
+.carrito-item + .carrito-item {
+  border-top: 1px dashed var(--color-borde);
+}
+
+.carrito-item-foto {
+  flex: 0 0 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  background: white;
+  color: #b3b3aa;
+  overflow: hidden;
+}
+
+.carrito-item-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.carrito-item-cuerpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.carrito-item-nombre {
+  font-size: 0.95rem;
+  color: var(--color-texto);
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.carrito-item-nombre:hover {
+  text-decoration: underline;
+}
+
+.carrito-item-cantidad,
+.carrito-item-detalle {
+  font-size: 0.85rem;
+  color: #777;
+}
+
+.carrito-item-renglon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.carrito-item-controles {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.carrito-item-boton {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: white;
+  color: var(--color-primario);
+  border: 1px solid var(--color-primario);
+  border-radius: 4px;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.carrito-item-boton:hover {
+  background: var(--color-primario);
+  color: white;
+}
+
+.carrito-item-unidades {
+  min-width: 1.2rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.carrito-item-subtotal {
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.carrito-grupo-subtotal {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  background: #f5f6fb;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.carrito-pie {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--color-texto);
+}
+
+.carrito-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+  font-size: 1.15rem;
+}
+
+.carrito-total strong {
+  font-size: 1.35rem;
+  color: var(--color-precio-bajo);
+}
+
+/* "+" de cada tarjeta, arriba a la derecha de la foto. */
+.boton-agregar-carrito {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.45rem;
+  background: white;
+  color: var(--color-primario);
+  border: 2px solid var(--color-primario);
+  border-radius: 17px;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.boton-agregar-carrito:hover {
+  background: var(--color-primario);
+  color: white;
+}
+
+.boton-agregar-carrito.en-carrito {
+  background: var(--color-precio-bajo);
+  border-color: var(--color-precio-bajo);
+  color: white;
+  font-size: 0.95rem;
+}
+
+/* Botón flotante: solo en pantallas angostas, donde el carrito no entra al costado. */
+.carrito-flotante {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .comparador-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .carrito-lateral {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    width: min(360px, 100%);
+    max-height: none;
+    border-radius: 0;
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.2);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0.25s;
+  }
+
+  .carrito-lateral.abierto {
+    transform: none;
+    visibility: visible;
+  }
+
+  .carrito-cerrar {
+    display: block;
+  }
+
+  .carrito-flotante {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 999;
+    padding: 0.7rem 1.1rem;
+    background: var(--color-precio-bajo);
+    color: white;
+    border: none;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+}
+
+.boton-secundario {
+  padding: 0.45rem 0.9rem;
+  background: white;
+  color: var(--color-primario);
+  border: 1px solid var(--color-primario);
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.boton-secundario:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sugerencias {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.sugerencias button {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sugerencias button:hover {
+  background: var(--color-fondo);
+}
+
+.estado {
+  color: #555;
+  min-height: 1.4em;
+}
+
+.tabla-comparador .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla-comparador tr.sin-stock {
+  opacity: 0.55;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+
+/* Dashboard */
+/* Centrada entre el logo y el menú de usuario (flex:1 en el medio de .topbar, que es
+   flex) — antes el nav entero quedaba pegado a la derecha, al lado de "Salir". */
+.nav-principal {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+/* Los links del nav con forma de etiqueta/cartelito de precio: rectángulo con el borde
+   derecho recortado en bisel (SIN punta) y un "agujerito" — un círculo pintado del mismo
+   blanco del topbar, simulando el agujero real de una etiqueta colgante. Pedido explícito
+   del usuario con un boceto. */
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.9rem;
+  padding: 0 2.3rem 0 1.4rem;
+  /* antes el azul brillante de los botones (--color-primario) — quedaba muy fuerte
+     al lado del resto de la página, que es más pastel/apagada. Este es el mismo azul
+     oscuro del logo (--color-teal, el contorno del carrito), más en línea con el navy
+     del texto y los tonos del resto del sitio. La activa (.tag-activo) sí usa el azul
+     brillante, para que se note cuál es la página actual. */
+  background: var(--color-teal);
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.1rem;
+  clip-path: polygon(0% 0%, 86% 0%, 100% 30%, 100% 70%, 86% 100%, 0% 100%);
+  transition: background 0.15s, transform 0.15s;
+}
+
+.tag:hover {
+  background: var(--color-primario);
+  color: white;
+  transform: translateY(-1px);
+}
+
+.tag-punto {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: white;
+}
+
+/* Página actual: azul más claro y el puntito más grande, en dorado (el amarillo del
+   logo) — mismo criterio de "destacado" que usa el resto del sitio para ese color. */
+.tag-activo {
+  background: var(--color-primario);
+}
+
+.tag-activo .tag-punto {
+  width: 9px;
+  height: 9px;
+  background: var(--color-dorado);
+}
+
+/* Menú de usuario: "Hola, X" con avatar -> desplegable con el saludo completo y Salir. */
+.menu-usuario {
+  position: relative;
+}
+
+.menu-usuario-boton {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.25rem 1rem 0.25rem 0.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  background: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--color-texto);
+}
+
+.menu-usuario-boton:hover {
+  background: #F1F4FA;
+}
+
+.menu-usuario-avatar {
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.05rem;
+  border-radius: 999px;
+  background: var(--color-teal);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.menu-usuario-flecha {
+  transition: transform 0.2s ease;
+}
+
+.menu-usuario-boton[aria-expanded="true"] .menu-usuario-flecha {
+  transform: rotate(180deg);
+}
+
+.menu-usuario-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 20;
+  width: 250px;
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(10, 10, 39, 0.16);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.menu-usuario-panel[hidden] {
+  display: none;
+}
+
+.menu-usuario-saludo {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #EEF2F8;
+  margin-bottom: 0.25rem;
+}
+
+.menu-usuario-saludo small {
+  display: block;
+  font-size: 0.9rem;
+  color: #5A6480;
+}
+
+.menu-usuario-saludo strong {
+  font-size: 1.15rem;
+}
+
+.menu-usuario-salir {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  text-decoration: none;
+  color: var(--color-precio-alto);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.menu-usuario-salir:hover {
+  background: #FDECEA;
+}
+
+.filtros-panel {
+  grid-template-columns: minmax(160px, 220px);
+}
+
+.tabla-comparador td strong {
+  font-weight: 600;
+}
+
+/* Tarjetas de producto */
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+
+.tarjeta:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
+}
+
+/* En el Dashboard (deslizador de "evolución" y el resultado de "promedio"), blanco
+   amarillento como el resto de las tarjetas de esas secciones. Acotado con el id de
+   la sección para no tocar las tarjetas del Comparador, que siguen blancas. */
+#evolucion .tarjeta,
+#panel-promedio .tarjeta {
+  background: #FFFCF2;
+}
+
+/* Encabezado del gráfico de Evolución: el título, centrado. */
+.evo-grafico-encabezado {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.4rem;
+  margin-bottom: 0.5rem;
+}
+
+/* título más grande que el de las otras secciones (1.3rem) */
+.dashboard-tarjeta .evo-grafico-encabezado h3.titulo-grafico {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+/* Leyenda de Evolución, DEBAJO del gráfico: color + nombre de cada producto (tocables) y
+   el botón rojo "Eliminar producto", que se habilita al marcar uno. */
+.evo-leyenda {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.evo-leyenda[hidden] {
+  display: none;
+}
+
+.evo-leyenda-lista {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evo-leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 260px;
+  padding: 0.3rem 0.7rem 0.3rem 0.45rem;
+  background: white;
+  border: 2px solid var(--color-borde);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.evo-leyenda-item:hover {
+  border-color: var(--color-azul-pastel);
+}
+
+.evo-leyenda-item[aria-pressed="true"] {
+  border-color: var(--color-navy);
+  font-weight: 700;
+}
+
+.evo-leyenda-color {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.evo-leyenda-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evo-boton-eliminar {
+  flex-shrink: 0;
+  padding: 0.55rem 1.1rem;
+  background: white;
+  color: #c9a3a4;
+  border: 2px solid #ead3d4;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: not-allowed;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+/* "se ilumina" cuando hay un producto marcado */
+.evo-boton-eliminar:not(:disabled) {
+  background: var(--color-precio-alto);
+  color: white;
+  border-color: var(--color-precio-alto);
+  cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(251, 30, 37, 0.2);
+}
+
+.evo-boton-eliminar:not(:disabled):hover {
+  background: var(--color-rojo-oscuro);
+  border-color: var(--color-rojo-oscuro);
+}
+
+/* "Ver resumen": la píldora verde de arriba de Evolución (misma .resumen-sencillo que
+   las frases de las otras secciones) convertida en botón. */
+.evo-boton-resumen-pildora {
+  border: none;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.1s ease, box-shadow 0.1s ease;
+}
+
+.evo-boton-resumen-pildora:hover {
+  background: #05803e;
+  transform: scale(1.03);
+  box-shadow: 0 4px 14px rgba(7, 167, 81, 0.35);
+}
+
+.evo-boton-resumen-pildora:focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 3px;
+}
+
+.evo-boton-resumen-pildora[aria-expanded="true"] {
+  background: var(--color-navy);
+}
+
+/* "Resumen" de Evolución: tarjeta que se abre encima del gráfico (la tarjeta del gráfico
+   ya es position:relative), con su propio scroll si el texto es largo. */
+/* Ya no flota sobre el gráfico: ocupa el lugar de la píldora "Ver resumen" (arriba de la
+   sección) y el gráfico/lista se achican para dejarle lugar. Alto con tope y scroll
+   propio, para no comerse toda la sección. */
+.evo-resumen {
+  max-width: 1100px;
+  max-height: 32vh;
+  margin: 1.25rem auto 1rem;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-top: 4px solid var(--color-precio-bajo);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(10, 10, 39, 0.18);
+}
+
+.evo-resumen-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.evo-resumen-encabezado h4 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: var(--color-navy);
+}
+
+.evo-resumen-cerrar {
+  padding: 0 0.35rem;
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #666;
+  cursor: pointer;
+}
+
+#evo-resumen-lista {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--color-texto);
+}
+
+#evo-resumen-lista strong {
+  color: var(--color-navy);
+}
+
+/* Productos de "Evolución": la tarjeta entera se toca para sumarla al gráfico (sin el
+   checkbox de "Comparar"). Elegida: borde verde y un ✓; con 5 elegidas, el resto se
+   atenúa porque ya no se pueden sumar más. */
+.evo-tarjeta {
+  position: relative;
+  cursor: pointer;
+  border: 2px solid var(--color-borde);
+}
+
+.evo-tarjeta:hover {
+  border-color: var(--color-azul-pastel);
+}
+
+.evo-tarjeta:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.evo-tarjeta.evo-elegida {
+  border-color: var(--color-precio-bajo);
+  box-shadow: 0 0 0 2px var(--color-precio-bajo);
+}
+
+.evo-tarjeta.evo-elegida::after {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: var(--color-precio-bajo);
+  color: white;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.evo-tarjeta.evo-bloqueada {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Foto chiquita arriba de cada producto de la lista de "Evolución" (evolucion.js). */
+.evo-tarjeta-foto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80px;
+  padding: 0.35rem;
+  background: white;
+  border-bottom: 1px solid var(--color-borde);
+  color: #b3b3aa;
+  overflow: hidden;
+}
+
+.evo-tarjeta-foto img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.tarjeta.sin-stock {
+  opacity: 0.6;
+}
+
+.tarjeta-foto {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  background: white;
+  color: #b3b3aa;
+  overflow: hidden;
+}
+
+.tarjeta-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.insignia-sin-stock,
+.insignia-oferta {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--color-precio-alto);
+  color: white;
+  border-radius: 3px;
+  font-size: 0.75rem;
+}
+
+.insignia-oferta {
+  background: var(--color-precio-bajo);
+  font-weight: 600;
+}
+
+/* La tarjeta más barata de todos los resultados (comparador.js, esMasBarato): borde y
+   fondo verdes, más la etiqueta "Más barato" arriba del texto. */
+.tarjeta.tarjeta-mas-barata {
+  border: 3px solid var(--color-precio-bajo);
+  background: #C4EBD3; /* antes #EAF7EF: casi no se distinguía del blanco */
+  box-shadow: 0 0 0 3px rgba(7, 167, 81, 0.35);
+}
+
+.insignia-mas-barato {
+  align-self: flex-start;
+  padding: 0.15rem 0.6rem;
+  background: var(--color-precio-bajo);
+  color: white;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tarjeta-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem 0.9rem;
+  flex: 1;
+}
+
+.tarjeta-componente {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #888;
+}
+
+.tarjeta-titulo {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.tarjeta-titulo a {
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.tarjeta-titulo a:hover {
+  color: var(--color-primario);
+}
+
+.tarjeta-comercio {
+  font-size: 0.85rem;
+}
+
+.tarjeta-bloque-precio {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  background: #fbe9e3;
+  border-radius: 8px;
+}
+
+.tarjeta-precio strong {
+  font-size: 1.3rem;
+  color: var(--color-precio-bajo);
+}
+
+.tarjeta-preciobase {
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: #a3705f;
+}
+
+.insignia-cantidad {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  background: #faf0d9;
+  color: var(--color-dorado-oscuro);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tarjeta-pie {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.35rem;
+}
+
+.tarjeta-enlace {
+  font-size: 0.85rem;
+  color: var(--color-primario);
+  white-space: nowrap;
+}
+
+.tarjeta-pie-separador {
+  color: #bbb;
+}
+
+/* Letra más grande en las tarjetas de producto, SOLO en el Comparador (primera página,
+   donde se busca) — .tarjeta/.tarjeta-titulo/etc. también las usa el deslizador chico de
+   "Evolución" y el panel de "Promedio" en el Dashboard, que son angostos y se rompen si
+   crece la letra ahí. Acotado con .comparador-body para no tocarlos. */
+.comparador-body .tarjeta-componente {
+  font-size: 0.85rem;
+}
+
+.comparador-body .tarjeta-titulo {
+  font-size: 1.15rem;
+}
+
+.comparador-body .tarjeta-comercio {
+  font-size: 1rem;
+}
+
+.comparador-body .tarjeta-precio {
+  font-size: 1.05rem;
+}
+
+.comparador-body .tarjeta-precio strong {
+  font-size: 1.55rem;
+}
+
+.comparador-body .tarjeta-preciobase {
+  font-size: 0.95rem;
+}
+
+.comparador-body .insignia-cantidad {
+  font-size: 0.9rem;
+}
+
+.comparador-body .tarjeta-enlace {
+  font-size: 1.05rem;
+}
+
+.comparador-body .estado {
+  font-size: 1.15rem;
+}
+
+.comparador-body .filtros label {
+  font-size: 1rem;
+}
+
+.comparador-body .chip {
+  font-size: 1rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Comparar evolución de precios */
+.separador-secciones {
+  margin: 2.5rem 0;
+  border: none;
+  border-top: 1px solid var(--color-borde);
+}
+
+.tarjeta-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: #555;
+  margin-bottom: 0.15rem;
+}
+
+.seleccion-evolucion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin-top: 1rem;
+}
+
+.chips-seleccion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip-seleccion {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.65rem;
+  background: #e3ecf5;
+  color: var(--color-primario);
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.chip-seleccion button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.chip-seleccion button:hover {
+  background: rgba(0, 118, 252, 0.15);
+}
+
+/* Banner del Dashboard: a todo el ancho de pantalla (mismo truco de siempre: left:50% +
+   width:100vw + margin-left:-50vw), con el degradado de marca de fondo y el borde de
+   abajo ondulado (banner-ola-clip, definido una vez en base.html) — mismo espíritu que
+   el hero de la landing, no una olita suelta debajo del título. Fondo celeste sólido
+   (el color de "evolución", la sección de abajo) como base, con el degradado de
+   siempre encima en un ::before recortado a la forma de la ola — así en la parte más
+   profunda de la curva, donde el recorte no llega a cubrir toda la superposición con
+   la sección de abajo, se ve ese mismo celeste en vez del degradado de fondo de la
+   página asomando por el hueco. */
+.dashboard-banner {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  margin-top: -2rem; /* cancela el padding-top de .contenido, pega justo debajo del header */
+  margin-bottom: -1rem; /* la onda de abajo se superpone un poco a lo que sigue, en vez de dejar un hueco (antes -2.5rem -> -2rem, menos todavía para no tapar el título con el banner ya chico) */
+  height: 88px; /* antes 200px -> 160px -> 130px -> 100px -> esto, para hacerle lugar a tarjetas más altas sin agregar scroll */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* --color-slide-actual (no celeste fijo): la base del banner y la parte plana de
+     .carousel-ola-entrada usan la MISMA variable, así siempre matchean exacto entre sí
+     (cero costura posible, es literalmente el mismo valor) pero ahora los dos cambian
+     junto con la diapositiva activa en vez de quedarse pegados en celeste. */
+  background: var(--color-slide-actual, #C2D2E7);
+}
+
+.dashboard-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #FFECA8 0%, #DE8F82 33%, #85A5CE 66%, #A1C0B0 100%);
+  clip-path: url(#banner-ola-clip);
+}
+
+.dashboard-titulo {
+  /* position+z-index: el ::before del degradado de la ola es position:absolute, y sin
+     esto un elemento posicionado pinta SIEMPRE arriba de uno estático aunque esté antes
+     en el DOM — el título quedaba tapado detrás del degradado. */
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  margin-top: -0.5rem; /* un poco más arriba dentro del banner */
+  padding-bottom: 0.25rem;
+  font-size: 2.1rem; /* antes 2.6rem, para que entre cómodo en el banner más fino */
+  color: var(--color-navy);
+}
+
+/* Franja a todo el ancho (mismo truco de full-bleed) con el color de la diapositiva
+   ACTIVA del carrusel — carousel_dashboard.js actualiza --color-slide-actual cada vez
+   que cambia de diapositiva, igual que hace con la ola. position+z-index por el mismo
+   motivo que .dashboard-titulo (el banner tiene margin-bottom negativo para pegar su
+   onda a lo que sigue, y sin esto quedaba tapada detrás). */
+/* Un solo color sólido (el del slide activo) para TODA la franja entre la ola del
+   banner y el carrusel — las únicas olas de la pantalla son la del banner (arriba) y
+   la del footer (abajo); acá en el medio no va ninguna otra, sigue siendo todo una
+   misma superficie de color continua con el carrusel. */
+.dashboard-franja-menu {
+  position: relative;
+  z-index: 1;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  /* -1px: sin esto quedaba una línea finita entre la ola de entrada y acá — mismo color
+     de los dos lados, pero cada caja redondea su borde distinto por los píxeles
+     fraccionarios del layout, y se colaba una hilacha del fondo de la página (mismo
+     truco que .footer-franja usa para pegarse a .footer-ola). */
+  margin-top: -4px; /* antes -1px, para cerrar del todo la costura de subpíxel */
+  padding: 0.25rem 2rem 0.5rem; /* antes 2rem 2rem 1.5rem -> 1.25rem 2rem 1rem -> 0.75rem 2rem 0.5rem -> esto */
+  background: var(--color-slide-actual, #C2D2E7);
+  /* Sin transition acá: era el único elemento de los que usan --color-slide-actual con
+     una transición de color — todos los demás (la ola de entrada, el carrusel, la ola
+     de salida) cambian de golpe al pasar de diapositiva, y esta franja quedaba
+     "atrasada" cambiando de a poco durante 0.25s en vez de acompañar al resto. */
+}
+
+/* 2 y 2 escalonado: grilla de 5 columnas donde cada tarjeta ocupa 2 — las de arriba
+   empiezan en la columna 1 (corridas a la izquierda) y las de abajo en la 2 (a la
+   derecha). En pantallas angostas pasa a 2 parejas y después a 1 (ver los @media). */
+.dashboard-menu {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.4rem, 0.9vh, 0.7rem) 1.2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: clamp(0.1rem, 0.5vh, 0.5rem) 0 clamp(0.1rem, 0.6vh, 0.6rem);
+}
+
+/* Son <button data-slide="N"> (saltan de diapositiva en el carrusel, no anclas) —
+   por eso el reset de apariencia de botón nativo (font/appearance/cursor). */
+/* Cada opción es una tarjeta con el resultado (ver panel.html): el nombre de la sección
+   chiquito arriba y la frase con el dato destacado abajo. */
+/* Tarjetas grandes: ahora son lo único que se ve al entrar al Dashboard (el carrusel
+   con los gráficos se abre recién al tocar una). */
+.dashboard-menu-item {
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  grid-column: span 2;
+  /* El min-height de abajo es solo un PISO — antes el padding era tan chico que el
+     contenido (textos+ícono) ya lo superaba de sobra y agrandar ese número no se notaba
+     para nada. Esta vez el padding en sí es bastante más grande (clamp con techo más
+     alto), que SÍ suma alto directo a la caja sin depender de cuánto ocupe el texto. */
+  min-height: clamp(170px, calc(50vh - 132px), 420px);
+  padding: clamp(1.8rem, 4.6vh, 3.2rem) clamp(1.6rem, 3.8vh, 2.6rem);
+  border-radius: 20px;
+  text-align: left;
+  color: var(--color-navy);
+  text-decoration: none;
+  /* borde blanco: las tarjetas celestes van sobre la franja celeste del menú y sin
+     esto se fundían con el fondo. */
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6px 18px rgba(10, 10, 39, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Fila de arriba de la tarjeta: nombre de la sección + mini-gráfico decorativo (cada
+   uno ilustra a qué tipo de gráfico lleva la tarjeta — barras, barras horizontales, la
+   semana o líneas — igual que el mockup de referencia que pidió el usuario). */
+.dashboard-menu-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.dashboard-menu-icono {
+  flex-shrink: 0;
+  /* Escala con el alto real de la tarjeta (que ahora varía con la pantalla) en vez de
+     quedar fijo en los width/height del <svg> — el viewBox mantiene la proporción. */
+  width: auto;
+  height: clamp(34px, 6vh, 56px);
+}
+
+.dashboard-menu-seccion {
+  font-size: clamp(0.9rem, 1.8vh, 1.15rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+.dashboard-menu-resultado {
+  flex: 1;
+  font-size: clamp(1.25rem, 2.6vh, 1.6rem);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Pie de la tarjeta: la pista de texto a la izquierda y la píldora "Ver gráfico" a la
+   derecha, separadas del resultado por una línea finita (mismo patrón que el mockup). */
+.dashboard-menu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(10, 10, 39, 0.15);
+}
+
+.dashboard-menu-hint {
+  font-size: clamp(1rem, 2vh, 1.2rem);
+  color: var(--color-navy);
+  opacity: 0.9;
+}
+
+.dashboard-menu-pill {
+  font-size: clamp(0.95rem, 1.9vh, 1.2rem);
+  font-weight: 700;
+  color: var(--color-primario);
+  background: rgba(255, 255, 255, 0.7);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.dashboard-menu-flecha {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+/* La tercera tarjeta arranca la fila de abajo corrida una columna a la derecha. */
+.dashboard-menu-item:nth-child(3) {
+  grid-column: 2 / span 2;
+}
+
+/* Pantallas medianas: 2 por fila, sin escalonar; celular: 1 por fila. */
+@media (max-width: 1100px) {
+  .dashboard-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-menu-item,
+  .dashboard-menu-item:nth-child(3) { grid-column: auto; }
+}
+
+@media (max-width: 700px) {
+  .dashboard-menu { grid-template-columns: minmax(0, 1fr); }
+}
+
+.dashboard-menu-resultado strong {
+  color: var(--color-precio-bajo);
+  font-weight: 700;
+}
+
+/* Efecto al pasar el mouse: la tarjeta sube con más sombra, la píldora se pone blanca
+   del todo y la flechita se desliza — mismo comportamiento que el mockup de referencia. */
+.dashboard-menu-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(10, 10, 39, 0.18);
+}
+
+.dashboard-menu-item:hover .dashboard-menu-pill {
+  background: #fff;
+}
+
+.dashboard-menu-item:hover .dashboard-menu-flecha {
+  transform: translateX(5px);
+}
+
+/* Menú chiquito del banner (va en el lugar del título "Dashboard" cuando hay una sección
+   abierta): los botones redondeados de antes. */
+.dashboard-menu-mini {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: -0.5rem;
+  padding: 0 1rem;
+}
+
+.dashboard-menu-mini[hidden],
+.dashboard-titulo[hidden],
+.dashboard-franja-menu[hidden] {
+  display: none;
+}
+
+.dashboard-mini-item {
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  font-size: 1.3rem; /* antes 0.9rem, luego 1.05rem */
+  font-weight: 600;
+  color: var(--color-navy);
+  border: 1px solid rgba(10, 10, 39, 0.15);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.dashboard-mini-item:hover {
+  transform: translateY(-2px);
+}
+
+.dashboard-mini-item.activo {
+  box-shadow: 0 0 0 2px var(--color-navy);
+}
+
+.dashboard-mini-inicio {
+  background: white;
+}
+
+/* La diapositiva actual del carrusel queda marcada (carousel_dashboard.js). */
+.dashboard-menu-item.activo {
+  box-shadow: 0 0 0 2px var(--color-navy);
+}
+
+.dashboard-menu-item-celeste { background: #C2D2E7; }
+.dashboard-menu-item-rojo { background: #EFC7C1; }
+.dashboard-menu-item-verde { background: #D0E0D8; }
+.dashboard-menu-item-mostaza { background: #F2DC9E; } /* antes #E8C874, más clarito */
+
+/* Ya no es una tarjeta (sin borde/sombra propios): cada sección del Dashboard vive
+   directo sobre SU PROPIO color sólido (uno por sección, ver #evolucion/#carrito/
+   #panel-promedio más abajo), separadas entre sí por la ola en degradé (.dashboard-ola)
+   en vez de un recuadro — se mantiene a todo el ancho de pantalla nomás, para que
+   .evo-paneles/.carrito-paneles/.panel-promedio-paneles tengan margen para respirar
+   (mismo truco de siempre: left:50% + width:100vw + margin-left:-50vw, con padding en
+   vez de un tope en px) — ojo, el "margin" shorthand resetea margin-left a 0, por eso
+   top/bottom van sueltos, nunca como shorthand acá. */
+.dashboard-tarjeta {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  padding: 1rem 2rem 2rem;
+  box-sizing: border-box;
+}
+
+.dashboard-body .contenido {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+/* Vista de inicio (solo tarjetas, carrusel oculto): la franja de las tarjetas ocupa todo
+   el alto que sobra, con las tarjetas centradas — así el footer (la ola de salida) queda
+   abajo de todo y no pegado a las tarjetas a mitad de pantalla. */
+/* (el color de fondo de la vista de inicio, más clarito, lo pone carousel_dashboard.js
+   en --color-slide-actual: COLOR_INICIO) */
+.dashboard-franja-menu {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Un color sólido por sección (mismos tonos clarito que ya usa el degradé de fondo,
+   pero cada sección se queda con uno solo en vez de los 4 mezclados) — las olas en
+   degradé entre sección y sección hacen de transición entre estos colores. */
+#ofertas-comercio .dashboard-tarjeta {
+  background: #C2D2E7; /* celeste */
+}
+
+#ofertas-dia .dashboard-tarjeta {
+  background: #EFC7C1; /* rojo/salmón clarito */
+}
+
+#ofertas-porcentaje .dashboard-tarjeta {
+  background: #D0E0D8; /* verde clarito */
+}
+
+#evolucion .dashboard-tarjeta {
+  background: #C2D2E7; /* celeste */
+}
+
+#carrito .dashboard-tarjeta {
+  background: #E8C874; /* amarillo mostaza */
+}
+
+#panel-promedio .dashboard-tarjeta {
+  background: #D0E0D8; /* verde clarito */
+}
+
+/* Carrusel: las 6 <section> quedan todas apiladas en el mismo lugar (position:absolute +
+   inset:0 dentro de .dashboard-carousel, que sí es position:relative) en vez de una
+   debajo de la otra — carousel_dashboard.js prende/apaga la clase .activo para mostrar
+   una sola por vez. Importante: NO se usa display:none para ocultar las inactivas,
+   porque eso les pondría ancho/alto en 0 y rompería las mediciones de layout que hacen
+   ofertas.js/evolucion.js/carrito.js/panel.js (offsetHeight para igualar el alto de
+   filtros+gráfico) y el tamaño inicial de los canvas de Chart.js — con
+   visibility:hidden siguen "existiendo" para el layout (se calculan igual, solo no se
+   pintan), y occulta-se. */
+.dashboard-carousel[hidden] {
+  display: none;
+}
+
+.dashboard-carousel {
+  position: relative;
+  height: var(--alto-carousel, 70vh);
+  /* SIN overflow:hidden acá: .dashboard-tarjeta se sale de este contenedor a propósito
+     (el truco de full-bleed width:100vw, ver más abajo) para pintar borde a borde de
+     pantalla — con overflow:hidden esa parte quedaba recortada en los costados y se
+     veía el degradé animado de .dashboard-body de fondo por detrás. Cada diapositiva
+     ya cubre 100% del ancho real igual, así que no hace falta clipear nada acá. */
+}
+
+.dashboard-carousel section[id] {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.dashboard-carousel section[id].activo {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Dentro del carrusel cada tarjeta ocupa TODO el alto de su diapositiva (así el color de
+   fondo llena la pantalla aunque el contenido sea corto, ej. "Carrito"/"Promedio") y
+   scrollea adentro si el contenido no entra (ej. "Evolución" con el deslizador de
+   productos abajo de los filtros+gráfico). */
+.dashboard-carousel section[id] .dashboard-tarjeta {
+  height: 100%;
+  /* overflow-x:hidden explícito: si solo se pone overflow-y:auto, la spec de CSS
+     fuerza al overflow-x (que acá vale "visible" por el truco de full-bleed de más
+     arriba) a comportarse como "auto" también — convertía a la tarjeta en un
+     scrolleable horizontal y cortaba el contenido por la izquierda. */
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.dashboard-carousel .primera-seccion {
+  margin-top: 0;
+}
+
+/* Ola de "entrada" (banner -> carrusel): fondo en degradé, el mismo arcoíris que el
+   banner y el footer (no celeste liso) — mismo truco que .dashboard-titulo (z-index:1,
+   el banner tiene margin-bottom negativo que la superpone, y sin esto quedaba tapada).
+   La curva revela --color-slide-actual — carousel_dashboard.js actualiza esa variable
+   en :root. Altura moderada (antes 220px, muy gruesa) para que el título "Dashboard"
+   quede más cerca de la diapositiva. */
+.carousel-ola-entrada {
+  position: relative;
+  z-index: 1;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  margin-top: -1px; /* -1px alcanza (ver más abajo por qué la línea NO era un tema de margen) */
+  height: 10px; /* antes 220px -> 130px -> 100px -> 75px -> 50px -> 35px -> 22px -> esto, para hacerle lugar a tarjetas más altas sin agregar scroll */
+  /* --color-slide-actual (no celeste fijo), MISMA variable que .dashboard-banner — así
+     siguen matcheando exacto entre sí (cero costura, mismo valor) pero cambian los dos
+     juntos con la diapositiva. Importante: NO un degradé arcoíris propio acá — probé
+     mover el margen a -1px/-4px/-10px y una línea finita seguía EXACTAMENTE igual, no
+     era una costura de subpíxel: era que acá había un degradé PROPIO (otra instancia de
+     gradiente, aunque con los mismos colores) tocando el degradé del banner — dos
+     renders de gradiente distintos no calzan pixel a pixel. El banner ya resuelve el
+     "degradé arriba" con su propio ::before; acá con un color SÓLIDO (sea fijo o por
+     variable, no importa) la unión es perfecta siempre que sea igual al de enfrente. */
+  background: var(--color-slide-actual, #C2D2E7);
+}
+
+.carousel-ola-entrada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-slide-actual, #C2D2E7);
+  clip-path: url(#footer-ola-clip);
+}
+
+/* Ola de "salida" (carrusel -> footer): fondo sólido con el color de la diapositiva
+   activa (sin corte con el carrusel de arriba), la curva revela el mismo degradé del
+   banner/footer. Más alta que la de entrada porque ahora el contenido del footer
+   (.carousel-footer-contenido) vive sobre esa curva. */
+.carousel-ola-salida {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  height: 150px; /* antes 180px */
+  background: var(--color-slide-actual, #C2D2E7);
+}
+
+.carousel-ola-salida::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #FFECA8 0%, #DE8F82 33%, #85A5CE 66%, #A1C0B0 100%);
+  clip-path: url(#footer-ola-clip);
+}
+
+/* En la pantalla de inicio (tarjetas, carrusel con [hidden]) esta ola de salida sumaba
+   150px de más y hacía aparecer scroll para ver las 4 tarjetas enteras — se oculta solo
+   ahí; dentro del carrusel (gráficos) sigue mostrándose como antes. */
+#dashboard-carousel[hidden] + .carousel-ola-salida {
+  display: none;
+}
+
+/* El logo/redes/texto del footer, reubicados sobre la curva de la ola de salida (en vez
+   de en el <footer> real, que en el Dashboard queda oculto — ver más abajo). Mismo
+   truco de siempre: position:relative + z-index:1 para pintar arriba del ::after. */
+.carousel-footer-contenido {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  align-items: flex-end;
+  padding-bottom: 1.25rem;
+}
+
+/* Más abajo que el logo (no a la misma altura) — el logo se queda arriba por su propio
+   padding-bottom del contenedor, el texto baja un poco más todavía con esto. */
+.carousel-footer-contenido p {
+  transform: translateY(14px);
+}
+
+.carousel-footer-contenido .footer-logo {
+  height: 80px; /* más grande (antes 56px) */
+}
+
+/* El <footer> real de base.html sigue en el DOM (su <svg> tiene los clipPath que usa
+   TODA la página, de .dashboard-ola para arriba) pero en el Dashboard su contenido
+   visible se oculta — ahora vive en .carousel-footer-contenido, sobre la ola de salida,
+   para no duplicarlo. */
+.dashboard-body .footer-ola,
+.dashboard-body .footer-franja {
+  display: none;
+}
+
+/* Flechas + contador para pasar de diapositiva — flotan sobre el carrusel, esquina
+   inferior derecha, por encima de la ola decorativa (z-index más alto). */
+/* position:fixed (no absolute respecto al carrusel): en una diapositiva con scroll
+   interno (ej. "Evolución", que es más alta que la pantalla) las flechas quedaban
+   "enterradas" al fondo del contenido en vez de quedar siempre a mano — fixed las deja
+   flotando en la esquina pase lo que pase. */
+/* Flechas ▲/▼ y contador "4 / 5" del carrusel: ocultos a pedido (tapaban el gráfico y
+   el menú chiquito del banner ya cumple esa función). El teclado sigue andando. Para
+   volver a mostrarlos, sacar esta regla. */
+.dashboard-carousel .carousel-controles {
+  display: none;
+}
+
+.carousel-controles {
+  position: fixed;
+  z-index: 50;
+  right: 2rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.carousel-flecha {
+  appearance: none;
+  cursor: pointer;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-navy);
+  color: white;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.carousel-flecha:hover {
+  background: var(--color-primario-hover);
+}
+
+.carousel-contador {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-navy);
+  background: rgba(255, 255, 255, 0.75);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 760px) {
+  .carousel-controles {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+/* Título de las 6 secciones del Dashboard: más grande que el h2 por defecto del
+   navegador (~1.5em) y centrado, en vez de quedar chico y pegado a la izquierda. */
+#ofertas-comercio h2,
+#ofertas-dia h2,
+#ofertas-porcentaje h2,
+.evo-titulo,
+#carrito h2,
+#panel-promedio h2 {
+  font-size: 2.4rem;
+  margin-bottom: 0.4rem;
+  text-align: center;
+}
+
+/* El subtítulo (la frase de abajo del título) centrado en las 6 secciones del
+   Dashboard — es hijo directo de .dashboard-tarjeta en todas, así que alcanza con una
+   sola regla genérica en vez de una por sección. */
+.dashboard-tarjeta > .subtitulo {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 1.5rem;
+}
+
+/* La "frase resumen" arriba del gráfico (ej. "5 Hermanos tiene más ofertas: 128
+   productos") — pensada para que alguien sin idea de estadística entienda la
+   conclusión sin tener que leer el gráfico. Ahora en forma de "pill"/insignia (no
+   texto suelto) para que se lea como un dato destacado, no como un párrafo más. El
+   nombre del líder/número va en <strong> (ofertas.js lo arma así), en el verde de la
+   marca para que resalte más todavía dentro de la pill. */
+.resumen-sencillo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  /* Ancho suelto a propósito (antes 640px la cortaba a dos renglones con el tamaño de
+     letra más grande que se pidió) — a este tamaño de letra, la tarjeta tiene lugar de
+     sobra para que entre en un solo renglón. */
+  max-width: 1100px; /* antes 900px: con la letra más grande, para que siga entrando en un renglón */
+  width: fit-content;
+  margin: 1.25rem auto 1rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+  /* mismo verde fuerte que la barra líder de los gráficos, con letra blanca */
+  background: var(--color-precio-bajo);
+  box-shadow: 0 1px 4px rgba(10, 10, 39, 0.08);
+  font-size: 1.6rem; /* antes 1.3rem */
+  color: white;
+}
+
+.resumen-sencillo[hidden] {
+  display: none;
+}
+
+.icono-resumen {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex-shrink: 0;
+  color: var(--color-dorado-oscuro);
+}
+
+/* Íconos de "Filtros"/"Gráfico" — en línea con el texto del h3, mismo color que el
+   título (hereda currentColor). */
+.icono-titulo {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: -0.18rem;
+  margin-right: 0.4rem;
+}
+
+/* sobre el fondo verde fuerte, el dato destacado va blanco y en negrita */
+.resumen-sencillo strong {
+  color: white;
+}
+
+/* Título de cada gráfico del Dashboard: va arriba de su tarjeta, centrado (antes decía
+   solo "Gráfico" y el título real lo dibujaba Chart.js adentro del canvas). */
+.dashboard-tarjeta h3.titulo-grafico {
+  text-align: center;
+  font-size: 1.3rem;
+}
+
+/* "Día con más ofertas": comercios como logos con un tilde (varios a la vez) y el botón
+   para comparar con la semana pasada. */
+.ofertas-dia-filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.logos-comercio {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.logos-comercio legend {
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem; /* antes 0.9rem */
+  font-weight: 600;
+  color: var(--color-navy);
+}
+
+.logos-comercio legend small {
+  font-weight: 400;
+  color: #666;
+}
+
+.logo-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 70px;
+  padding: 0.4rem;
+  background: white;
+  border: 2px solid var(--color-borde);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.1s, box-shadow 0.1s;
+}
+
+.logo-check:hover {
+  border-color: var(--color-azul-pastel);
+}
+
+/* El checkbox real queda invisible (sigue funcionando con teclado y lector de pantalla);
+   lo que se ve es la tarjetita con el logo y el tilde. */
+.logo-check input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.logo-check img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.logo-check-nombre {
+  font-size: 0.95rem; /* antes 0.8rem */
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-navy);
+}
+
+.logo-check.con-logo .logo-check-nombre {
+  display: none;
+}
+
+.logo-check-tilde {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background: var(--color-precio-bajo);
+  color: white;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.logo-check:has(input:checked) {
+  border-color: var(--color-precio-bajo);
+  box-shadow: 0 0 0 2px var(--color-precio-bajo);
+}
+
+.logo-check:has(input:checked) .logo-check-tilde {
+  display: flex;
+}
+
+.logo-check:has(input:focus-visible) {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+/* "Ofertas por comercio": cada filtro en su propia tarjetita blanca (Categoría y Marca
+   lado a lado, más grandes; Días y el botón abajo, a todo el ancho). */
+/* Las 4 tarjetitas forman un bloque parejo: Categoría y Marca bien separadas entre sí, y
+   Días y "última actualización" del mismo ancho total que ese par. */
+.filtros.filtros-tarjetas {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.75rem;
+}
+
+.filtros-tarjetas > .filtro-tarjeta {
+  width: 100%;
+  min-width: 0;
+  min-inline-size: 0; /* el <fieldset> de los días trae min-content por defecto */
+  box-sizing: border-box;
+}
+
+.filtros-tarjetas .filtro-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(10, 10, 39, 0.06);
+  font-size: 1.1rem; /* antes 0.95rem */
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.filtros-tarjetas .filtro-tarjeta select,
+.filtros-tarjetas .filtro-tarjeta input[type="text"],
+.filtros-tarjetas .filtro-tarjeta input[type="search"] {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  font-size: 1.1rem; /* antes 1rem */
+  font-weight: 400;
+}
+
+/* El <select> es más angosto que el input (le resta espacio la flechita nativa): a
+   1.1rem el texto de la opción elegida se corta ("Categoría" -> "Categorí"). Se deja
+   en el tamaño original para que no se corte. */
+.filtros-tarjetas .filtro-tarjeta select {
+  font-size: 1rem;
+}
+
+.filtros-tarjetas .chips-dias,
+.filtros-tarjetas .filtro-tarjeta-boton {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filtros-tarjetas .chips-dias-titulo {
+  font-size: 1.1rem; /* antes 0.95rem */
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-right: 0.5rem;
+}
+
+.filtros-tarjetas .filtro-tarjeta-boton .boton-comparar-semanas {
+  width: 100%;
+}
+
+@media (max-width: 560px) {
+  .filtros.filtros-tarjetas {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* "Ofertas por comercio": días como chips para marcar (varios a la vez). Ocupan una fila
+   entera de la grilla de filtros, igual que el botón de "última actualización". */
+.chips-dias {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.chips-dias-titulo {
+  font-size: 1rem; /* antes 0.85rem */
+  color: #555;
+  margin-right: 0.25rem;
+}
+
+.filtros label.chip-dia {
+  display: inline-flex;
+  flex-direction: row;
+  cursor: pointer;
+}
+
+.chip-dia input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip-dia span {
+  padding: 0.45rem 1rem;
+  background: white;
+  border: 2px solid var(--color-borde);
+  border-radius: 999px;
+  font-size: 1.05rem; /* antes 0.9rem */
+  font-weight: 600;
+  color: var(--color-navy);
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.chip-dia:hover span {
+  border-color: var(--color-azul-pastel);
+}
+
+.chip-dia input:checked + span {
+  background: var(--color-precio-bajo);
+  border-color: var(--color-precio-bajo);
+  color: white;
+}
+
+.chip-dia input:checked + span::before {
+  content: "✓ ";
+}
+
+.chip-dia input:focus-visible + span {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.filtros .boton-comparar-semanas {
+  grid-column: 1 / -1;
+}
+
+.boton-comparar-semanas {
+  align-self: flex-start;
+  padding: 0.6rem 1.1rem;
+  background: white;
+  color: var(--color-primario);
+  border: 2px solid var(--color-primario);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton-comparar-semanas:hover {
+  background: #eef5ff;
+}
+
+.boton-comparar-semanas[aria-pressed="true"] {
+  background: var(--color-primario);
+  color: white;
+}
+
+/* En "Evolución" la frase reemplazó al <h2> pero conserva la clase .evo-titulo (la usa
+   evolucion.js para medir) — sin esto heredaría el tamaño de título grande (2.4rem). */
+.resumen-sencillo.evo-titulo {
+  font-size: 1.6rem;
+  margin: 1.25rem auto 1rem;
+}
+
+/* "Ver resumen" más grande que las frases de las otras secciones. */
+.resumen-sencillo.evo-boton-resumen-pildora {
+  font-size: 2rem;
+  padding: 0.8rem 2.6rem;
+}
+
+.evo-resumen[hidden] {
+  display: none;
+}
+
+/* Dos tarjetas lado a lado: filtros a la izquierda, resultado a la derecha (en pantalla
+   angosta se apilan, ver el @media de más abajo). Mismo armado para las 6 secciones del
+   Dashboard (todas comparten esta regla). */
+.ofertas-comercio-paneles,
+.ofertas-dia-paneles,
+.ofertas-porcentaje-paneles,
+.evo-paneles,
+.carrito-paneles,
+.panel-promedio-paneles {
+  display: grid;
+  /* antes 1fr 1fr (mitad y mitad) — el gráfico quedaba muy chico. Los filtros no
+     necesitan tanto ancho, así que les alcanza con una columna angosta y fija, y el
+     gráfico se queda con todo el resto. */
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 1.25rem;
+  /* NO "stretch" acá: con Chart.js adentro (maintainAspectRatio:false) y el grid
+     estirando por contenido, se armaba un loop de resize (el canvas crece → el grid
+     ve una tarjeta más alta → estira la otra → Chart.js lo vuelve a redimensionar →
+     crece de nuevo...) y la tarjeta terminaba gigante. La igualdad de altura la pone
+     evolucion.js a mano, copiando el alto ya resuelto de la tarjeta de filtros. */
+  align-items: start;
+}
+
+/* "Evolución" suma una tercera columna (productos para elegir, antes un deslizador
+   horizontal aparte debajo de todo — ver .evo-panel-productos) — va DESPUÉS de la regla
+   de arriba para ganarle el grid-template-columns (misma especificidad, gana la última). */
+/* Evolución en 2 columnas: a la izquierda los filtros arriba y la lista de productos
+   abajo; a la derecha el gráfico, ocupando las dos filas. Los altos (gráfico = todo el
+   alto libre; productos = ese alto menos los filtros) los pone evolucion.js. */
+.evo-paneles {
+  /* columna izquierda ancha (antes 300-380px) para que entren 2 productos por fila; el
+     gráfico se queda con el resto, más angosto. */
+  grid-template-columns: minmax(440px, 40%) 1fr;
+  grid-template-areas:
+    "filtros grafico"
+    "productos grafico";
+}
+
+.evo-panel:not(.evo-panel-grafico):not(.evo-panel-productos) { grid-area: filtros; }
+.evo-panel-grafico { grid-area: grafico; }
+.evo-panel-productos { grid-area: productos; }
+
+@media (max-width: 760px) {
+  .evo-paneles {
+    grid-template-areas:
+      "filtros"
+      "grafico"
+      "productos";
+  }
+}
+
+.ofertas-comercio-panel,
+.ofertas-dia-panel,
+.ofertas-porcentaje-panel,
+.evo-panel,
+.carrito-panel,
+.panel-promedio-panel {
+  /* blanco amarillento (no blanco puro), para que se note contra el color sólido de
+     la sección de alrededor. */
+  background: #FFFCF2;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+.ofertas-comercio-panel h3,
+.ofertas-dia-panel h3,
+.ofertas-porcentaje-panel h3,
+.evo-panel h3,
+.carrito-panel h3,
+.panel-promedio-panel h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem; /* antes 1rem — el profe dijo que todo el Dashboard estaba muy chico */
+  color: var(--color-texto);
+}
+
+/* "Filtros"/"Gráfico" más grandes todavía que el resto de las secciones. */
+.ofertas-comercio-panel h3,
+.ofertas-porcentaje-panel h3 {
+  font-size: 1.3rem; /* antes 1.2rem */
+}
+
+/* adentro de la tarjeta, el form de filtros ya no necesita su propio fondo/borde
+   (nota: .filtros trae eso por defecto para cuando está suelto en la página). */
+.ofertas-comercio-panel .filtros,
+.ofertas-dia-panel .filtros,
+.ofertas-porcentaje-panel .filtros,
+.evo-panel .filtros,
+.carrito-panel .filtros,
+.panel-promedio-panel .filtros {
+  margin: 0;
+  background: none;
+  border: none;
+  border-top: none;
+  padding: 0;
+}
+
+/* Filtro en forma de checkbox ("solo la última actualización"): fila en vez de columna,
+   el checkbox al lado del texto en vez de arriba (el resto de .filtros label apila
+   label+control porque son selects/inputs largos; acá no hace falta). */
+.campo-checkbox {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.5rem !important;
+}
+
+.campo-checkbox input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* El resultado (promedio de un solo componente) ocupa el mismo lugar que el gráfico en
+   las otras 2 secciones, pero es un número, no un canvas — centrado en vez de arrancar
+   arriba a la izquierda. */
+.panel-promedio-panel-resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.panel-promedio-panel-resultado #tarjetas {
+  display: block;
+  margin-top: 0;
+  width: 100%;
+  max-width: 280px;
+}
+
+.panel-promedio-panel-resultado .tarjeta-precio strong {
+  font-size: 1.9rem;
+}
+
+/* "Ofertas por comercio" y "% de descuento": la tarjeta del gráfico más angosta (75% del
+   lugar que le sobra al lado de los filtros — un fr menor a 1 toma solo esa fracción) y
+   las dos tarjetas centradas. Así las barras quedan más juntas sin ensancharse. */
+.ofertas-comercio-paneles,
+.ofertas-dia-paneles,
+.ofertas-porcentaje-paneles,
+.carrito-paneles {
+  grid-template-columns: minmax(280px, 360px) 0.75fr;
+  justify-content: center;
+}
+
+/* La tarjeta de filtros es más baja que la del gráfico (que tiene piso de 460px): se
+   centra a lo alto respecto de ella en vez de quedar pegada arriba. align-self en el
+   item, no align-items en el grid: el "start" del grid sigue evitando el loop de resize
+   de Chart.js (ver .evo-paneles). */
+.ofertas-comercio-panel:not(.ofertas-comercio-panel-grafico),
+.ofertas-dia-panel:not(.ofertas-dia-panel-grafico),
+.ofertas-porcentaje-panel:not(.ofertas-porcentaje-panel-grafico),
+.carrito-panel:not(.carrito-panel-grafico) {
+  align-self: center;
+}
+
+.ofertas-comercio-panel-grafico,
+.ofertas-dia-panel-grafico,
+.ofertas-porcentaje-panel-grafico,
+.evo-panel-grafico,
+.carrito-panel-grafico {
+  /* sin min-height fijo — la igualdad de alto con el panel de filtros la pone JS a
+     mano (igualarAltoGrafico en evolucion.js / carrito.js). position:relative +
+     overflow:hidden: con maintainAspectRatio:false Chart.js necesita un contenedor con
+     tamaño bien definido para no desbordarlo — sin esto, el canvas se escapaba del
+     alto fijo de la tarjeta en vez de respetarlo. */
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* El estado vacío ("elegí hasta 5 productos...", "agregá componentes...") ocupa el
+   lugar del gráfico antes de tener algo que mostrar — así la tarjeta del gráfico ya se
+   ve desde el principio, en vez de aparecer recién después de elegir algo. Compartida
+   entre "evolución" y "carrito". */
+.evo-grafico-estado {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #888;
+  font-size: 1.05rem; /* antes 0.9rem */
+  padding: 2rem 1rem;
+  /* el gris clarito "neutro" del sitio (--color-fondo), movido para adentro del
+     gráfico — antes estaba en la tarjeta de alrededor (ver .evo-panel), que ahora
+     tiene un celeste más fuerte. */
+  background: var(--color-fondo);
+  border-radius: 6px;
+}
+
+#ofertas-comercio-grafico,
+#ofertas-dia-grafico,
+#ofertas-porcentaje-grafico,
+#evo-grafico,
+#carrito-grafico {
+  flex: 1;
+  /* mismo gris de adentro del gráfico que el estado vacío (.evo-grafico-estado), para
+     que no haya un salto de color blanco cuando el gráfico ya tiene datos. */
+  background: var(--color-fondo);
+  border-radius: 6px;
+  /* sin esto, un flex item no se achica por debajo del alto de su contenido — con
+     Chart.js de por medio eso es justo lo que arma el loop de resize (ver comentario en
+     .evo-paneles). */
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  .ofertas-comercio-paneles,
+  .ofertas-dia-paneles,
+  .ofertas-porcentaje-paneles,
+  .evo-paneles,
+  .carrito-paneles,
+  .panel-promedio-paneles {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* La tercera columna de "Evolución" (productos para elegir) es una columna flex: el
+   título/selección/estado tienen alto fijo, y la lista de tarjetas se lleva el resto del
+   alto disponible con SU PROPIO scroll vertical — así entra igual de alto que
+   filtros/gráfico en vez de estirar la diapositiva entera (evolucion.js le copia el
+   mismo alto que a .evo-panel-grafico, ver igualarAltoGrafico). */
+/* Título "Productos" + el estado ("260 resultados", "Buscando…", etc) en la misma fila
+   en vez de uno arriba del otro — gana una línea de alto para la lista de tarjetas. */
+.evo-panel-productos-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.evo-panel-productos-titulo h3 {
+  margin-bottom: 0;
+}
+
+.evo-panel-productos-titulo .estado {
+  margin: 0;
+  min-height: 0;
+  font-size: 0.9rem; /* antes 0.75rem */
+  color: #888;
+  text-align: right;
+  /* Sin white-space:nowrap: para "260 resultados" no hacía falta, pero mensajes largos
+     ("Elegí algún filtro para ver productos.") se salían de la tarjeta en vez de
+     envolver — flex-shrink/min-width:0 para que se achique en vez de empujar el ancho. */
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.evo-panel-productos {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* La selección va debajo del gráfico, en fila (igual que la base .seleccion-evolucion,
+   no en columna) — los chips uno al lado del otro, envolviendo si no entran, con un tope
+   de alto + scroll propio para que NUNCA le gane espacio al gráfico (que se queda
+   grande, flex:1 en .evo-panel-grafico). Se identifica por el ID #evo-seleccion, no por
+   en qué panel está, porque evolucion.js no cambia. */
+#evo-seleccion {
+  margin-top: 0.5rem; /* antes 1rem (heredado de .seleccion-evolucion) */
+  gap: 0.4rem 0.6rem;
+}
+
+#evo-seleccion .chips-seleccion {
+  max-height: 56px; /* antes 90px — una fila de chips, scrollea si hay más */
+  overflow-y: auto;
+  gap: 0.35rem;
+}
+
+/* max-width (no width:100%): acá sí hay lugar para que varios chips entren uno al lado
+   del otro — cada uno se achica hasta 170px y trunca con ellipsis si el nombre no entra,
+   en vez de ocupar la fila entera. min-width:0 en la cadena de flex anidados (chip y
+   texto) para que el ellipsis funcione de verdad. */
+#evo-seleccion .chip-seleccion {
+  max-width: 190px; /* antes 170px, un poco más ancho para que entre la letra más grande */
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.25rem 0.4rem 0.25rem 0.6rem;
+  font-size: 0.9rem; /* antes 0.75rem */
+}
+
+#evo-seleccion .chip-seleccion-texto {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+#evo-seleccion #evo-limpiar-seleccion {
+  padding: 0.3rem 0.7rem; /* antes 0.45rem 0.9rem (heredado de .boton-secundario) */
+  font-size: 1rem; /* antes 0.85rem */
+}
+
+/* Lista de productos: antes un deslizador horizontal con flechas, ahora vertical con
+   scroll propio — ya no hace falta "una tarjeta a la vez" con flechitas, el mouse/touch
+   alcanza. (.evo-flecha-prev/next quedan ocultas en el HTML, no se borraron para no
+   tener que tocar el JS que les engancha el listener.) */
+.evo-tarjetas-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-top: 0.75rem;
+}
+
+/* Dos productos por fila (la columna de productos se ensanchó, ver .evo-paneles). */
+.evo-tarjetas-wrap .tarjetas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Cada fila mide lo que su tarjeta (max-content). Sin esto, como la lista tiene alto
+     fijo con scroll y .tarjeta lleva overflow:hidden, el navegador achicaba las filas en
+     vez de scrollear y cada tarjeta quedaba aplastada en una rayita. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 0.75rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-top: 0;
+  padding-right: 0.25rem; /* lugar para la barra de scroll, que no tape el borde de la tarjeta */
+  /* sin esto, un flex item no se achica por debajo del alto de su contenido (todas las
+     tarjetas apiladas) — el overflow-y:auto nunca llegaba a entrar en juego y en vez de
+     scrollear ADENTRO, estiraba toda la columna. */
+  min-height: 0;
+}
+
+.evo-tarjetas-wrap .tarjeta {
+  flex: none;
+}
+
+.evo-flecha {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-borde);
+  background: white;
+  color: var(--color-primario);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.evo-flecha:hover {
+  background: var(--color-fondo);
+}

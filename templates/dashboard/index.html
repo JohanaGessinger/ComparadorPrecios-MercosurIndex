@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Comparador de precios{% endblock %}
+{% block body_class %}comparador-body{% endblock %}
+
+{% block contenido %}
+<!-- Dos columnas: resultados a la izquierda, carrito a la derecha (en el espacio que sobraba
+     a los costados). En pantallas angostas el carrito pasa a ser un panel que se abre con el
+     botón flotante de abajo (ver static/js/carrito_comparador.js). -->
+<div class="comparador-layout">
+<div class="comparador-principal">
+  <h1>Comparador de precios de la canasta básica</h1>
+
+  <!-- Buscador y "Ver ofertas" van afuera de la caja de filtros, pero siguen siendo parte
+       del formulario (atributo form="filtros"): comparador.js los lee igual con FormData. -->
+  <div class="buscador-principal">
+    <label class="buscador-principal-campo">
+      <span class="visualmente-oculto">Buscar por nombre</span>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" name="q" form="filtros" placeholder="Buscá un producto, ej: arroz largo fino" maxlength="80">
+    </label>
+    <input type="hidden" name="ofertas" id="ofertas" form="filtros">
+    <button type="button" id="ver-ofertas" class="boton-ofertas" aria-pressed="false">Ver ofertas</button>
+  </div>
+
+  <form id="filtros" class="filtros" autocomplete="off" data-url="{% url 'dashboard:api_buscar' %}" data-url-marcas="{% url 'dashboard:api_marcas' %}">
+    <label>Componente
+      <select name="componente">
+        <option value="">Todos</option>
+        {% for componente in componentes %}<option value="{{ componente.id }}">{{ componente.nombre }}</option>{% endfor %}
+      </select>
+    </label>
+
+    <label>Categoría
+      <select name="categoria">
+        <option value="">Todas</option>
+        {% for categoria in categorias %}<option value="{{ categoria.id }}">{{ categoria.nombre }}</option>{% endfor %}
+      </select>
+    </label>
+
+    <label>País
+      <select name="pais">
+        <option value="">Todos</option>
+        {% for pais in paises %}<option value="{{ pais.id }}">{{ pais.nombre }}</option>{% endfor %}
+      </select>
+    </label>
+
+    <label>Comercio
+      <select name="comercio">
+        <option value="">Todos</option>
+        {% for comercio in comercios %}<option value="{{ comercio.id }}">{{ comercio.nombre }} ({{ comercio.region.pais.codigo_iso }})</option>{% endfor %}
+      </select>
+    </label>
+
+    <label class="campo-marca">Marca
+      <input type="text" id="marca-texto" placeholder="Escribí para buscar…" maxlength="60">
+      <input type="hidden" name="marca" id="marca-id">
+      <ul id="marca-sugerencias" class="sugerencias" hidden></ul>
+    </label>
+
+    <label>Moneda
+      <select name="moneda">
+        {% for moneda in monedas %}<option value="{{ moneda }}"{% if moneda == "ARS" %} selected{% endif %}>{{ moneda }}</option>{% endfor %}
+      </select>
+    </label>
+
+    <!-- Antes un solo <select> con las 4 combinaciones ya armadas (criterio + dirección
+         mezclados en el mismo value, ej. "base_asc") — ahora son dos selects separados;
+         comparador.js los combina en ese mismo formato "criterio_direccion" antes de
+         mandarlo a la API, así no hace falta tocar nada del lado del servidor
+         (dashboard/busqueda.py sigue esperando un solo "orden"). -->
+    <label>Ordenar por
+      <select name="orden_criterio">
+        <option value="precio" selected>Precio de góndola</option>
+        <option value="base">Precio por kilo/litro</option>
+      </select>
+    </label>
+
+    <label>Dirección
+      <select name="orden_direccion">
+        <option value="asc">Menor a mayor</option>
+        <option value="desc">Mayor a menor</option>
+      </select>
+    </label>
+
+    <button type="button" id="limpiar" class="boton-secundario">Limpiar filtros</button>
+  </form>
+
+  <div class="resultados-fila">
+    <p id="estado" class="estado" role="status" aria-live="polite">Elegí algún filtro para ver resultados.</p>
+    <div id="chips-filtros" class="chips-filtros"></div>
+  </div>
+
+  <div id="tarjetas" class="tarjetas" hidden></div>
+
+  <nav id="paginacion" class="paginacion" hidden>
+    <button type="button" id="anterior" class="boton-secundario">&larr; Anterior</button>
+    <span id="pagina-info"></span>
+    <button type="button" id="siguiente" class="boton-secundario">Siguiente &rarr;</button>
+  </nav>
+</div>
+
+  <aside id="carrito-lateral" class="carrito-lateral" aria-label="Mi carrito">
+    <div class="carrito-lateral-encabezado">
+      <h2>Mi carrito</h2>
+      <button type="button" id="carrito-cerrar" class="carrito-cerrar" aria-label="Cerrar carrito">&times;</button>
+    </div>
+    <p id="carrito-vacio" class="carrito-vacio">Tocá <span class="carrito-vacio-mas" aria-hidden="true">+</span><span class="visualmente-oculto">el más</span> para agregar</p>
+    <div id="carrito-grupos"></div>
+    <div id="carrito-pie" class="carrito-pie" hidden>
+      <div class="carrito-total">Total <strong id="carrito-total"></strong></div>
+      <button type="button" id="carrito-vaciar" class="boton-secundario">Vaciar carrito</button>
+    </div>
+  </aside>
+</div>
+
+<button type="button" id="carrito-flotante" class="carrito-flotante" aria-controls="carrito-lateral" aria-expanded="false">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6.5"/></svg>
+  <span id="carrito-flotante-texto">Carrito vacío</span>
+</button>
+
+{{ tasas|json_script:"tasas-cotizacion" }}
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/carrito_comparador.js' %}" defer></script>
+  <script src="{% static 'js/comparador.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Descartar candidato - MercosurIndex{% endblock %}
+{% block body_class %}gestion-body{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+  <div class="gestion">
+    <a href="{% url 'dashboard:gestion_candidatos' %}" class="volver">&larr; Volver a la lista</a>
+    <h1>Descartar «{{ candidato.nombre_crudo }}»</h1>
+    <p class="subtitulo">
+      {{ candidato.comercio.nombre }} — buscado como {{ candidato.componente_buscado.nombre }}.
+      Queda marcado como rechazado (no se borra de la base, para no perder el historial).
+    </p>
+
+    <form method="post" class="form-gestion">
+      {% csrf_token %}
+
+      <p>
+        <label for="id_palabra_excluir">Palabra a excluir (opcional)</label>
+        <input type="text" name="palabra_excluir" id="id_palabra_excluir" maxlength="80"
+               placeholder="ej: leudante">
+      </p>
+      <p class="subtitulo">
+        Si este candidato aparece porque matcheó con una palabra que no corresponde a
+        «{{ candidato.componente_buscado.nombre }}», escribila acá — se agrega a las
+        palabras excluidas de ese componente para que el próximo descubrimiento no lo
+        vuelva a traer.
+      </p>
+
+      <button type="submit" class="boton-peligro">Sí, descartar</button>
+      <a href="{% url 'dashboard:gestion_candidatos' %}" class="boton-secundario">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}

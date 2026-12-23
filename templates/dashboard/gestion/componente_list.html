@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Gestión de componentes - MercosurIndex{% endblock %}
+{% block body_class %}gestion-body{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+  <div class="gestion">
+    <div class="gestion-cabecera gestion-cabecera-centrada">
+      <h1>Gestión de componentes</h1>
+    </div>
+
+    <!-- La tarjeta de "Marcas" se sacó por ahora (el CRUDL de Marca/AliasMarca sigue
+         armado en dashboard/gestion.py y sus templates — ver marca_form.html,
+         marca_confirm_delete.html — solo no se muestra acá hasta limpiar los datos de
+         Marca, que tienen entradas basura como "."). -->
+    <div class="tarjeta-actividad tarjeta-gestion-componentes">
+      <div class="gestion-cabecera">
+        <h2>Componentes</h2>
+        <a href="{% url 'dashboard:gestion_componente_nuevo' %}" class="boton-gestion">+ Nuevo componente</a>
+      </div>
+
+      <form method="get" class="buscador-gestion" id="form-buscador-componentes">
+        <input type="search" name="q" id="id-busqueda-componente" value="{{ texto_busqueda }}" placeholder="Buscar componente por nombre…" maxlength="80" autocomplete="off">
+        <select name="categoria" id="id-categoria-filtro">
+          <option value="">Todas las categorías</option>
+          {% for categoria in categorias %}
+            <option value="{{ categoria.pk }}"{% if categoria.pk|stringformat:"s" == categoria_id %} selected{% endif %}>{{ categoria.nombre }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="boton-gestion">Buscar</button>
+        {% if texto_busqueda or categoria_id %}<a href="{% url 'dashboard:gestion_componentes' %}" class="boton-secundario">Limpiar</a>{% endif %}
+      </form>
+
+      <div id="componente-resultados">
+        {% include "dashboard/gestion/_componente_resultados.html" %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/componente_list.js' %}" defer></script>
+{% endblock %}

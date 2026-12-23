@@ -1,0 +1,15 @@
+{% load static %}
+{% comment %}Panel izquierdo compartido por login.html y registro.html (mismo degradado, mismo copy).{% endcomment %}
+<div class="auth-lateral">
+  <!-- Envuelve TODO (carrito + texto) en su propia columna angosta (no son hijos
+       directos de .auth-lateral, que ocupa toda la pantalla) — así el centrado queda
+       ADENTRO de esta columna, no respecto de todo el ancho de la pantalla (eso ya
+       pasó una vez con el badge: con align-self:center centraba contra toda la
+       pantalla y quedaba tapado por el panel blanco). Orden invertido: carrito arriba,
+       texto abajo (antes al revés). -->
+  <div class="auth-lateral-texto">
+    <img src="{% static 'img/auth-carrito.gif' %}" alt="" class="auth-grafico" aria-hidden="true">
+    <a href="{% url 'dashboard:landing' %}" class="auth-badge">Decisiones inteligentes</a>
+    <h1>Tu próxima compra,<br>mejor pensada.</h1>
+  </div>
+</div>

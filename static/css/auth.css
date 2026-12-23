@@ -1,0 +1,312 @@
+/* Pantallas de login/registro: sin navbar ni footer, dos columnas a pantalla completa.
+   Reusa los tokens de color de static/css/styles.css (son los mismos en todo el sitio). */
+
+.auth-body {
+  margin: 0;
+}
+
+.auth-mensajes {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Botón circular para volver a la landing — fixed arriba a la izquierda, por encima de
+   todo (z-index más alto que .auth-lateral y .auth-formulario). */
+.auth-volver {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--color-navy);
+  box-shadow: 0 2px 10px rgba(10, 10, 39, 0.15);
+  transition: background 0.15s;
+}
+
+.auth-volver:hover {
+  background: white;
+}
+
+.auth-volver svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* Ya no es un grid de 2 columnas iguales (eso era lo que se veía como un "cuadrado" bien
+   recto) — ahora .auth-lateral ocupa TODA la pantalla de fondo, y .auth-formulario (el
+   panel blanco) va ENCIMA, recortado con la ola (auth-ola-clip, en base_auth.html) para
+   que el borde entre los dos sea una curva que baja de arriba a abajo, no una línea recta. */
+.auth-pantalla {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* Columna izquierda: degradado de marca — ahora de fondo, a pantalla completa (el panel
+   blanco de encima es el que tiene la forma recortada, no este). */
+.auth-lateral {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  /* El orden en el HTML ahora es carrito -> texto (antes al revés), y el carrito ya no
+     es position:absolute — va en el flujo normal. Todo el bloque (carrito + texto)
+     corrido más abajo con este padding-top. */
+  justify-content: flex-start;
+  padding-top: 11rem;
+  background: linear-gradient(160deg, #FFECA8 0%, #DE8F82 35%, #85A5CE 70%, #A1C0B0 100%);
+  /* el fondo real es el doble de alto que el elemento (200%) y se desliza despacio en
+     loop — los colores se ven "bajar" en cámara lenta en vez de quedar fijos. */
+  background-size: 200% 200%;
+  animation: auth-degradado-baja 18s ease-in-out infinite;
+}
+
+@keyframes auth-degradado-baja {
+  0% { background-position: 50% 0%; }
+  50% { background-position: 50% 100%; }
+  100% { background-position: 50% 0%; }
+}
+
+/* Columna angosta propia para el texto (badge/título/bajada/países) — NO es lo mismo
+   que centrar/achicar cada hijo de .auth-lateral por separado (eso se probó y
+   align-self:center terminaba centrando respecto de TODA la pantalla, no de esta
+   columna, y la píldora del badge quedaba tapada por el panel blanco). Siendo un div
+   de bloque normal con su propio max-width, el text-align:center de acá adentro centra
+   todo DENTRO de esta columna angosta, que a su vez queda anclada a la izquierda. */
+.auth-lateral-texto {
+  /* cada vez más ancho — con la letra más grande, "Tu próxima compra," se corta en
+     dos líneas si esto queda angosto. */
+  max-width: 540px;
+  text-align: center;
+}
+
+.auth-badge {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--color-navy);
+  border-radius: 999px;
+  /* más grande todavía — los países quedan igual, no esto. */
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-lateral h1 {
+  /* más grande todavía — sin la bajada de abajo (se borró), el bloque queda más corto,
+     hay lugar de sobra. */
+  font-size: 3.2rem;
+  line-height: 1.2;
+  color: var(--color-navy);
+  margin: 1.5rem 0 0;
+}
+
+/* El carrito, ahora ARRIBA del texto (antes abajo, position:absolute) — va en el
+   flujo normal como cualquier otro hijo de .auth-lateral, con margen abajo para
+   separarlo del texto que viene después. */
+.auth-grafico {
+  display: block;
+  /* más grande que antes (220px) */
+  width: 280px;
+  height: auto;
+  margin: 0 auto 1.5rem;
+}
+
+/* Columna derecha: formulario — panel blanco a pantalla completa, recortado con la ola
+   (ver auth-ola-clip en base_auth.html) para que solo se vea su mitad derecha, con el
+   borde serpenteando en vez de una línea recta. Por donde el recorte lo saca, se ve el
+   degradado de .auth-lateral de atrás (position:relative + z-index:1 para quedar encima). */
+.auth-formulario {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  /* antes "center" (centrado verticalmente) — ahora arranca más arriba. */
+  align-items: flex-start;
+  /* antes "flex-end" (pegado al borde derecho, lejos de la ola) — ahora arranca apenas
+     pasada la ola (padding-left calculado para la altura donde está centrada la
+     tarjeta), para que quede más cerca de ella en vez de todo el hueco blanco en el
+     medio. */
+  justify-content: flex-start;
+  /* más margen izquierdo que antes (55%) — la tarjeta quedaba muy pegada a la ola. */
+  padding: 5rem 2% 3rem 62%;
+  background: white;
+  clip-path: url(#auth-ola-clip);
+}
+
+/* más grande que antes (380px) — toda la tarjeta crece: título, campos y botón. */
+.auth-formulario-contenido {
+  width: 100%;
+  max-width: 460px;
+}
+
+/* Solo el login (no el registro, que comparte .auth-formulario) — el contenido blanco
+   va un poco más abajo. */
+.auth-formulario-login {
+  padding-top: 8rem;
+}
+
+.auth-formulario-contenido h2 {
+  font-size: 2.1rem;
+  color: var(--color-navy);
+  margin: 0 0 2rem;
+}
+
+.auth-campo {
+  margin-bottom: 1.5rem;
+}
+
+.auth-campo label {
+  display: block;
+  /* un poco más grande que antes (0.95rem) */
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-navy);
+  margin-bottom: 0.5rem;
+}
+
+.auth-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  background: white;
+}
+
+.auth-input-wrap:focus-within {
+  border-color: var(--color-primario);
+}
+
+/* Antes emojis (🙂👤✉️🔒) — se veían de colores random (el candado, amarillo) en vez de
+   sobrios. Ahora son SVG de línea en currentColor, mismo gris apagado que tenían los
+   emojis. */
+.auth-input-icono {
+  display: flex;
+  opacity: 0.55;
+  color: var(--color-navy);
+}
+
+.auth-input-icono svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.auth-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 0.95rem 0;
+  font-size: 1.05rem;
+  font-family: inherit;
+  min-width: 0;
+}
+
+.auth-mostrar-pass {
+  display: flex;
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0.6;
+  color: var(--color-navy);
+  padding: 0.25rem;
+}
+
+.auth-mostrar-pass svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.auth-mostrar-pass:hover {
+  opacity: 1;
+}
+
+.auth-error {
+  margin: 0.4rem 0 0;
+  color: var(--color-rojo-oscuro);
+  font-size: 0.82rem;
+}
+
+.auth-ayuda {
+  margin: 0.4rem 0 0;
+  color: #777;
+  font-size: 0.8rem;
+}
+
+.auth-boton {
+  display: block;
+  width: 100%;
+  padding: 1.05rem;
+  margin-top: 0.5rem;
+  background: var(--color-navy);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.auth-boton:hover {
+  background: var(--color-primario);
+}
+
+.auth-pie {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.auth-pie a {
+  color: var(--color-primario);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-pie a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  /* En pantalla angosta la ola no entra bien (la curva necesita alto para leerse) —
+     vuelve a apilarse en flujo normal, sin recorte ni posicionamiento absoluto. */
+  .auth-pantalla {
+    display: block;
+    min-height: 0;
+  }
+
+  .auth-lateral {
+    position: static;
+    padding: 2rem;
+  }
+
+  .auth-lateral-texto {
+    max-width: none;
+  }
+
+  .auth-lateral h1 {
+    font-size: 1.8rem;
+  }
+
+  .auth-formulario {
+    position: static;
+    min-height: 0;
+    clip-path: none;
+  }
+}

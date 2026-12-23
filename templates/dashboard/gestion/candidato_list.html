@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Candidatos a producto - MercosurIndex{% endblock %}
+{% block body_class %}gestion-body candidatos-body{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+  <div class="gestion">
+    <div class="gestion-cabecera gestion-cabecera-centrada">
+      <h1>Candidatos a producto</h1>
+    </div>
+
+    <div class="tarjeta-actividad tarjeta-gestion-candidatos">
+      <div class="gestion-cabecera">
+        <h2>Pendientes de revisión</h2>
+        <p class="subtitulo">{{ total_pendientes }} candidato{{ total_pendientes|pluralize }} esperando que la limpieza automática no pudo resolver sola.</p>
+      </div>
+
+      <div class="tabla-candidatos-scroll">
+      <table class="tabla-gestion tabla-candidatos-editable">
+        <!-- Anchos en proporción (table-layout:fixed, ver gestion.css): todo entra sin scroll
+             horizontal, incluidos los botones de la última columna. -->
+        <colgroup>
+          <col style="width: 20%"><col style="width: 10%"><col style="width: 12%"><col style="width: 12%">
+          <col style="width: 16%"><col style="width: 7%"><col style="width: 8%"><col style="width: 15%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Nombre crudo</th><th>Comercio</th><th>Componente</th><th>Marca</th><th>Tipo</th><th>Cantidad</th><th>Unidad</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo-candidatos" data-url-tipos="{% url 'dashboard:api_gestion_tipos' %}">
+          {% for candidato in pagina_candidatos %}
+            <tr data-pk="{{ candidato.pk }}" data-componente-original="{{ candidato.componente_buscado_id }}"
+                data-url-editar="{% url 'dashboard:gestion_candidato_editar' candidato.pk %}"
+                data-disponible="{{ candidato.disponible|yesno:'true,false' }}"
+                data-en-oferta="{{ candidato.en_oferta|yesno:'true,false' }}">
+              <td>
+                {% if candidato.url_origen %}
+                  <a href="{{ candidato.url_origen }}" target="_blank" rel="noopener" class="enlace-producto">{{ candidato.nombre_crudo }}</a>
+                {% else %}
+                  {{ candidato.nombre_crudo }}
+                {% endif %}
+              </td>
+              <td>{{ candidato.comercio.nombre }}</td>
+              <td>
+                <select class="fila-componente">
+                  {% for componente in componentes %}
+                    <option value="{{ componente.id }}"{% if componente.id == candidato.componente_buscado_id %} selected{% endif %}>{{ componente.nombre }}</option>
+                  {% endfor %}
+                </select>
+                <!-- Ventanita de "palabra a excluir" — mismo criterio que en "Modificar"
+                     (candidato_form.html): oculta hasta que el componente de arriba
+                     cambie de verdad. -->
+                <div class="fila-palabra-excluir" hidden>
+                  <input type="text" class="fila-palabra-excluir-texto" placeholder="Palabra a excluir (opcional)" maxlength="80">
+                </div>
+              </td>
+              <td class="celda-marca">
+                <input type="text" class="fila-marca-texto" list="sugerencias-marca-{{ candidato.pk }}"
+                       value="{{ candidato.marca.nombre|default:'' }}" placeholder="Escribí o elegí…" maxlength="100">
+                {% if candidato.sugerencia_marca %}
+                  <datalist id="sugerencias-marca-{{ candidato.pk }}">
+                    {% for opcion in candidato.sugerencia_marca.opciones %}
+                      <option value="{{ opcion }}"></option>
+                    {% endfor %}
+                  </datalist>
+                {% endif %}
+              </td>
+              <!-- Tipo: se elige de la lista (los tipos del componente) o se escribe uno nuevo,
+                   que se crea al guardar (ver tipo_texto en CandidatoProductoForm). -->
+              <td>
+                <input type="text" class="fila-tipo" list="tipos-{{ candidato.pk }}"
+                       value="{{ candidato.tipo.valor|default:'' }}" placeholder="Elegí o escribí…" maxlength="60">
+                <datalist id="tipos-{{ candidato.pk }}">
+                  {% for tipo in candidato.tipos_del_componente %}
+                    <option value="{{ tipo.valor }}"></option>
+                  {% endfor %}
+                </datalist>
+              </td>
+              <td><input type="number" step="0.001" min="0" class="fila-cantidad" value="{{ candidato.cantidad_texto }}"></td>
+              <td>
+                <select class="fila-unidad">
+                  <option value="">—</option>
+                  {% for unidad in unidades %}
+                    <option value="{{ unidad.id }}"{% if unidad.id == candidato.unidad_medida_id %} selected{% endif %}>{{ unidad.abreviatura }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td class="acciones-gestion">
+                <button type="button" class="boton-gestion fila-guardar">Guardar</button>
+                <span class="fila-guardar-estado" aria-live="polite"></span>
+                <form method="post" action="{% url 'dashboard:gestion_candidato_aprobar' candidato.pk %}" class="form-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="boton-gestion">Aprobar</button>
+                </form>
+                <a href="{% url 'dashboard:gestion_candidato_descartar' candidato.pk %}" class="enlace-peligro">Descartar</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8">No hay candidatos pendientes de revisión.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+
+      {% if pagina_candidatos.has_other_pages %}
+        <nav class="paginacion">
+          {% if pagina_candidatos.has_previous %}
+            <a href="?pagina={{ pagina_candidatos.previous_page_number }}" class="boton-secundario">&larr; Anterior</a>
+          {% endif %}
+          <span>Página {{ pagina_candidatos.number }} de {{ pagina_candidatos.paginator.num_pages }}</span>
+          {% if pagina_candidatos.has_next %}
+            <a href="?pagina={{ pagina_candidatos.next_page_number }}" class="boton-secundario">Siguiente &rarr;</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/candidato_list.js' %}" defer></script>
+{% endblock %}

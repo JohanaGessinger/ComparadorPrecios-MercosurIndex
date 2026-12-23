@@ -1,0 +1,32 @@
+{% load static %}
+<table class="tabla-gestion">
+  <thead>
+    <tr><th>Nombre</th><th>Categoría</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for componente in pagina_componentes %}
+      <tr>
+        <td>{{ componente.nombre }}</td>
+        <td>{{ componente.categoria.nombre }}</td>
+        <td class="acciones-gestion">
+          <a href="{% url 'dashboard:gestion_componente_editar' componente.pk %}">Editar</a>
+          <a href="{% url 'dashboard:gestion_componente_borrar' componente.pk %}" class="enlace-peligro">Borrar</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="3">{% if texto_busqueda or categoria_id %}No hay ningún componente que coincida con ese filtro.{% else %}Todavía no hay componentes cargados.{% endif %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if pagina_componentes.has_other_pages %}
+  <nav class="paginacion">
+    {% if pagina_componentes.has_previous %}
+      <a href="?pagina_componentes={{ pagina_componentes.previous_page_number }}{% if texto_busqueda %}&q={{ texto_busqueda|urlencode }}{% endif %}{% if categoria_id %}&categoria={{ categoria_id }}{% endif %}" class="boton-secundario">&larr; Anterior</a>
+    {% endif %}
+    <span>Página {{ pagina_componentes.number }} de {{ pagina_componentes.paginator.num_pages }}</span>
+    {% if pagina_componentes.has_next %}
+      <a href="?pagina_componentes={{ pagina_componentes.next_page_number }}{% if texto_busqueda %}&q={{ texto_busqueda|urlencode }}{% endif %}{% if categoria_id %}&categoria={{ categoria_id }}{% endif %}" class="boton-secundario">Siguiente &rarr;</a>
+    {% endif %}
+  </nav>
+{% endif %}

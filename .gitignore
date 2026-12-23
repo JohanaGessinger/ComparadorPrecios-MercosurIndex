@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+staticfiles/
+media/
+.vscode/
+.idea/
+scripts/logs/
+
+# Modelo de ML entrenado (237 MB, supera el límite de GitHub).
+# Se regenera con: python manage.py entrenar_sugerencias
+scraping/modelos_entrenados/

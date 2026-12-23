@@ -1,0 +1,650 @@
+/* Estilos propios del login y el CRUDL de gestión — usan las mismas variables de color que
+   ya define static/css/styles.css (:root), no hace falta redeclararlas acá. */
+
+/* Mismo degradado animado clarito que el Dashboard público (.dashboard-body en
+   styles.css) — @keyframes comparador-degradado-fluye está definida ahí, no acá, pero
+   styles.css siempre se carga (base.html) así que alcanza con reusar el nombre. */
+.gestion-body {
+  background: linear-gradient(90deg, #FFF6D4 0%, #EFC7C1 32%, #C2D2E7 62%, #D0E0D8 100%);
+  background-size: 140% 100%;
+  animation: comparador-degradado-fluye 18s ease-in-out infinite;
+}
+
+/* Mensajes (django.contrib.messages) */
+.mensajes {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mensaje {
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.mensaje-success {
+  background: #e3f3e8;
+  color: var(--color-precio-bajo);
+  border: 1px solid var(--color-precio-bajo);
+}
+
+.mensaje-error {
+  background: #fbe6e2;
+  color: var(--color-rojo-oscuro);
+  border: 1px solid var(--color-precio-alto);
+}
+
+.form-login h1,
+.gestion h1 {
+  color: var(--color-navy);
+}
+
+/* CRUDL de componentes */
+.gestion-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* Centrado para cuando la cabecera es solo el título, sin botón de acción al lado
+   (ej: "Actividad") — va DESPUÉS de .gestion-cabecera en el archivo para ganarle el
+   justify-content (misma especificidad, gana la que está más abajo). Las pantallas de
+   CRUD que sí tienen un botón a la derecha siguen usando .gestion-cabecera sola. */
+.gestion-cabecera-centrada {
+  justify-content: center;
+}
+
+.gestion-cabecera-centrada h1 {
+  text-align: center;
+}
+
+.boton-gestion {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  /* mismo color que los botones del nav (las "etiquetas" tipo precio) en vez del azul
+     genérico, para que combine con el resto de la paleta de la página. */
+  background: var(--color-teal);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.boton-gestion:hover {
+  background: var(--color-navy);
+}
+
+.boton-peligro {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: var(--color-precio-alto);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+  margin-right: 0.5rem;
+}
+
+.boton-peligro:hover {
+  background: var(--color-rojo-oscuro);
+}
+
+/* Cada sección de "Actividad" (Accesos, Búsquedas) adentro de su propia tarjeta —
+   título + gráficos + botón + tabla, todo junto, en vez de un banner en degradé
+   separado (no hacía falta tanta producción visual en una pantalla de gestión). */
+.tarjeta-actividad {
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.tarjeta-actividad h2 {
+  margin: 0 0 0.5rem;
+  color: var(--color-navy);
+}
+
+/* Probando un color clarito por tarjeta en vez de blanco liso — mismos tonos "clarito"
+   que ya se usan en el Dashboard público. */
+.tarjeta-actividad-accesos {
+  background: #C2D2E7; /* celeste */
+}
+
+.tarjeta-actividad-busquedas {
+  background: #FFF6D4; /* amarillo clarito */
+}
+
+.tarjeta-gestion-componentes {
+  background: #D0E0D8; /* verde clarito */
+}
+
+.tarjeta-gestion-marcas {
+  background: #EFC7C1; /* rojo/salmón clarito */
+}
+
+.tarjeta-gestion-candidatos {
+  background: #FFF6D4; /* amarillo clarito */
+}
+
+/* Resumen de "Búsquedas": 3 tarjetas con gráficos arriba de la tabla cruda — mismo
+   blanco/borde que .tabla-gestion, para no traer otro lenguaje visual a una pantalla
+   de gestión (las olas/colores de sección son cosa del Dashboard público, acá no). */
+.resumen-busquedas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.resumen-busquedas-tarjeta {
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  padding: 1.1rem;
+}
+
+.resumen-busquedas-tarjeta h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--color-texto);
+}
+
+/* Accesos y Búsquedas: la pantalla usaba el mismo ancho angosto (1200px) que el resto
+   de Gestión y quedaba todo chico con mucho hueco a los costados en monitores anchos —
+   acá sí ocupa todo el ancho (mismo criterio que .candidatos-body .contenido), con
+   letra y gráficos más grandes. Escopeado con .actividad-body para no afectar otras
+   pantallas de Gestión que SÍ comparten clases con esta (.tarjeta-actividad, por
+   ejemplo, también la usa Componentes). */
+.actividad-body .contenido {
+  max-width: none;
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+}
+
+.actividad-body h1 {
+  font-size: 2.6rem;
+}
+
+.actividad-body .tarjeta-actividad h2 {
+  font-size: 1.9rem;
+}
+
+.actividad-body .subtitulo {
+  font-size: 1.25rem;
+}
+
+.actividad-body .resumen-busquedas-tarjeta h3 {
+  font-size: 1.4rem;
+}
+
+.actividad-body .resumen-busquedas-tarjeta canvas {
+  max-width: 100%;
+}
+
+.actividad-body .boton-gestion {
+  font-size: 1.2rem;
+  padding: 0.7rem 1.4rem;
+}
+
+.actividad-body .tabla-gestion th,
+.actividad-body .tabla-gestion td {
+  font-size: 1.2rem;
+}
+
+/* Paginación de la tabla cruda (Página X de Y / Anterior / Siguiente) — comparte
+   .boton-secundario con media app (Dashboard, otras listas), por eso se agranda acá
+   adentro nomás, no en la clase compartida. */
+.actividad-body .paginacion {
+  font-size: 1.1rem;
+}
+
+.actividad-body .paginacion .boton-secundario {
+  font-size: 1.1rem;
+  padding: 0.55rem 1.1rem;
+}
+
+#boton-ver-registros {
+  margin-top: 1.5rem;
+}
+
+.tabla-gestion {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.tabla-gestion th {
+  background: var(--color-navy);
+  color: white;
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  font-weight: 600;
+}
+
+.tabla-gestion td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tabla-gestion tr:hover td {
+  background: #f8f1df; /* tinte del dorado, bien suave */
+}
+
+/* Fila de un candidato cuyo link "Nombre crudo" ya se abrió (candidato_list.js guarda
+   el pk en localStorage) — para que el gestor no pierda el hilo al volver de la otra
+   pestaña. Mismo verde que .mensaje-success. Necesita más especificidad que el :hover
+   de arriba para no perderse al pasar el mouse por encima. */
+.tabla-gestion tr.fila-vista td {
+  background: #e3f3e8;
+}
+
+.tabla-gestion tr.fila-vista:hover td {
+  background: #d3ecda;
+}
+
+/* Candidatos: Componente/Marca/Tipo/Cantidad/Unidad editables directo en la fila (ver
+   candidato_list.js). La página usa todo el ancho de la pantalla (no los 1200px de las
+   demás) y la tabla reparte las columnas en proporción (table-layout:fixed + <colgroup>),
+   para que entre todo sin scroll horizontal. Solo en pantallas angostas, donde ya no hay
+   forma de que entre, vuelve el scroll (ver el @media). */
+.candidatos-body .contenido {
+  max-width: none;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+.tabla-candidatos-editable {
+  table-layout: fixed;
+}
+
+.tabla-candidatos-editable td {
+  overflow-wrap: break-word; /* corta solo palabras que no entran (antes "anywhere" partía "Hermanos") */
+  vertical-align: middle;
+}
+
+@media (max-width: 1000px) {
+  .tabla-candidatos-scroll {
+    overflow-x: auto;
+  }
+
+  .tabla-candidatos-editable {
+    min-width: 1000px;
+  }
+}
+
+.tabla-candidatos-editable select,
+.tabla-candidatos-editable input[type="text"],
+.tabla-candidatos-editable input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.85rem;
+  box-sizing: border-box;
+}
+
+/* Ventanita de "palabra a excluir" dentro de la celda de Componente — compacta (no la
+   "bloque-palabra-excluir" grande del form de "Modificar", acá no hay lugar para eso). */
+.fila-palabra-excluir {
+  margin-top: 0.35rem;
+}
+
+.fila-palabra-excluir input {
+  background: #FFF6D4;
+  border-color: var(--color-dorado-oscuro);
+}
+
+.fila-guardar-estado {
+  font-size: 0.75rem;
+  color: #888;
+  display: inline-block;
+  min-width: 4rem;
+}
+
+.fila-guardar-estado-ok {
+  color: var(--color-precio-bajo);
+  font-weight: 600;
+}
+
+.fila-guardar-estado-error {
+  color: var(--color-precio-alto);
+  font-weight: 600;
+}
+
+/* Antes eran links de texto subrayados sueltos — ahora son botoncitos, mismo lenguaje
+   visual que .boton-gestion/.boton-peligro pero más chicos para entrar en una fila de
+   tabla. */
+.acciones-gestion {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* En Candidatos la celda de acciones sigue siendo una celda normal (como flex, su borde
+   quedaba desfasado del resto de la fila); los botones bajan de renglón si no entran. */
+.tabla-candidatos-editable td.acciones-gestion {
+  display: table-cell;
+  text-align: right;
+}
+
+.tabla-candidatos-editable td.acciones-gestion > * {
+  display: inline-block;
+  margin: 0.15rem;
+}
+
+/* Vacío no ocupa lugar: si no, empujaba a los botones a un renglón más. */
+.tabla-candidatos-editable td.acciones-gestion > .fila-guardar-estado:empty {
+  display: none;
+}
+
+/* Sin esto, "kg" se cortaba en la columna angosta de Unidad. */
+.tabla-candidatos-editable .fila-unidad {
+  padding-left: 0.25rem;
+  padding-right: 0;
+}
+
+.acciones-gestion a {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--color-teal);
+  color: white;
+}
+
+.acciones-gestion a:hover {
+  background: var(--color-navy);
+}
+
+.acciones-gestion .enlace-peligro {
+  background: var(--color-precio-alto);
+}
+
+.acciones-gestion .enlace-peligro:hover {
+  background: var(--color-rojo-oscuro);
+}
+
+/* Botón "Aprobar" (CandidatoListView): es un <button> dentro de un <form>, no un <a>,
+   así que la regla de arriba no lo alcanza — mismo tamaño/forma que los demás
+   botoncitos de la fila, para que no desentone. */
+.acciones-gestion .boton-gestion {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.form-gestion {
+  max-width: 480px;
+  margin-top: 1rem;
+}
+
+.form-gestion p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0 0 1rem;
+}
+
+.form-gestion label {
+  font-size: 1.05rem; /* antes 0.85rem, se leía muy chico */
+  font-weight: 600;
+  color: #555;
+}
+
+.form-gestion input,
+.form-gestion select,
+.form-gestion textarea {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 1.05rem; /* antes heredaba 1rem */
+}
+
+.form-gestion ul.errorlist {
+  color: var(--color-precio-alto);
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.95rem; /* antes 0.85rem */
+}
+
+.tabla-formset {
+  max-width: 560px; /* antes 480px, un poco más ancha para la letra más grande */
+}
+
+.tabla-formset input[type="text"] {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 1.05rem; /* antes heredaba 1rem */
+}
+
+.tabla-formset input[name$="-idioma"] {
+  width: 4rem;
+}
+
+.tabla-formset input[name$="-termino"],
+.tabla-formset input[name$="-texto"] {
+  width: 100%;
+}
+
+/* La "ventanita" de palabra a excluir en candidato_form.html — abajo del select de
+   componente (nunca tapándolo), se muestra solo cuando el gestor cambia el componente. */
+.bloque-palabra-excluir {
+  background: #FFF6D4;
+  border: 1px solid var(--color-dorado-oscuro);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.bloque-palabra-excluir p {
+  margin: 0 0 0.3rem;
+}
+
+/* Sugerencia de marca (candidato_form.html) — compacta a propósito, una sola línea
+   con el nombre sugerido y un botón chico, nada de párrafos explicando de dónde sale
+   (eso queda en el title/tooltip, ver el bloque en el template). */
+.sugerencia-marca-compacta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: #FFF6D4;
+  border: 1px solid var(--color-dorado-oscuro);
+  border-radius: 10px;
+  padding: 0.5rem 0.9rem;
+  margin: 0 0 1rem;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0.9rem;
+  cursor: help;
+}
+
+/* Normalmente hay una sola opción (border-radius grande se ve bien como pill única);
+   con la heurística de "lo que sobra" y más de una palabra sobrante vienen varias —
+   cada una en su propia pill chica, para que quede claro que son alternativas, no
+   todas la misma sugerencia. */
+.sugerencia-marca-opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #FFFFFFB3;
+  border-radius: 999px;
+  padding: 0.15rem 0.15rem 0.15rem 0.6rem;
+}
+
+.sugerencia-marca-compacta strong {
+  color: var(--color-dorado-oscuro);
+}
+
+.sugerencia-marca-compacta button {
+  padding: 0.25rem 0.7rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-teal);
+  color: white;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.sugerencia-marca-compacta button:hover {
+  background: var(--color-navy);
+}
+
+.buscador-gestion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.buscador-gestion input[type="search"] {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 1.05rem; /* antes heredaba 1rem */
+}
+
+.buscador-gestion select {
+  flex: 0 1 220px;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 1.05rem; /* antes heredaba 1rem */
+}
+
+/* input[type=date] quedaba con el tamaño chiquito de fábrica del navegador (ni
+   .buscador-gestion select ni input[type="search"] lo alcanzan, es otro tipo) — mismo
+   padding/letra que el resto de los campos del buscador, para que no desentone. */
+.buscador-gestion input[type="date"] {
+  flex: 0 1 170px;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 1.05rem;
+}
+
+.idioma-fijo {
+  display: inline-block;
+  padding: 0.4rem 0.6rem;
+  color: #555;
+  font-weight: 600;
+  font-size: 1.05rem; /* antes heredaba 1rem */
+}
+
+/* Tabla de "Gestión de componentes" (la lista, no el formset de términos de arriba):
+   la letra de nombre/categoría se leía chica — mismo criterio que el resto de este
+   formulario. Solo adentro de esta tarjeta, no toca la tabla de Candidatos (esa ya
+   está ajustada en ancho/columnas y agrandar la letra ahí rompería el acomodo). */
+.tarjeta-gestion-componentes .tabla-gestion th,
+.tarjeta-gestion-componentes .tabla-gestion td {
+  font-size: 1.05rem;
+}
+
+/* Los botones "Editar"/"Borrar" de cada fila quedaban chiquitos (0.8rem) y con mucho
+   aire alrededor, perdidos en una tabla con bastante espacio en blanco — acá más
+   grandes y con menos separación entre ellos (gap más chico) para que se vean como
+   pareja en vez de dos islitas sueltas. Mismo criterio que arriba: escopeado a
+   .tarjeta-gestion-componentes porque .acciones-gestion también la usa Candidatos
+   (.tabla-candidatos-editable), que ya está ajustada en ancho para no romper eso. */
+.tarjeta-gestion-componentes .acciones-gestion {
+  gap: 0.4rem;
+}
+
+.tarjeta-gestion-componentes .acciones-gestion a {
+  padding: 0.5rem 1.1rem;
+  font-size: 1rem;
+  border-radius: 6px;
+}
+
+.tarjeta-gestion-componentes .boton-gestion {
+  font-size: 1.05rem;
+  padding: 0.65rem 1.3rem;
+}
+
+/* Desplegable "ver por qué" de la tarjeta Scraping: por qué una corrida quedó en
+   Parcial (productos descontinuados/sin stock detectados y salteados), sin tener
+   que ir al admin de Django a buscarlo. */
+#scraping .detalle-scraping summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  list-style: none; /* oculta el triangulito nativo del <summary>, ya queda claro que es clickeable por el botón de al lado */
+}
+
+#scraping .detalle-scraping summary::-webkit-details-marker {
+  display: none; /* mismo motivo que list-style arriba, pero para Chrome/Edge que no respetan list-style en summary */
+}
+
+#scraping .detalle-scraping-boton {
+  flex: none;
+  font-size: 0.85rem;
+  padding: 0.55rem 1.2rem;
+  background: var(--color-teal);
+  color: #fff;
+  border-color: var(--color-teal);
+}
+
+#scraping .detalle-scraping-boton:hover {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+}
+
+#scraping .detalle-scraping-nota {
+  margin-top: 0.9rem;
+}
+
+#scraping tbody td {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+#scraping .detalle-scraping-nota {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+#scraping .detalle-scraping-mensaje {
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  padding: 0.6rem 0.6rem 0.6rem 1.6rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+#scraping .detalle-scraping-mensaje li {
+  margin-bottom: 0.3rem;
+}
